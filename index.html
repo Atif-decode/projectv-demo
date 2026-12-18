@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f4e79">
 <title>Project V – Volunteer Coordination (Prototype)</title>
@@ -19,6 +19,7 @@
    [3] LABELS ................. names of needs, vulnerable groups, vehicles...
    [4] TRANSLATIONS ........... every on-screen sentence in English & Thai
    [5] AI TRIAGE RULES ........ keywords + weights that set the urgency score
+   [5b] REAL AI (v34) ......... sends reports to the backend AI, fallback when offline
    [6] MATCHING RULES ......... how teams are matched to missions
    [7] SCREENS ................ the layout of each tab
    [8] ACTIONS ................ what happens when buttons are pressed
@@ -34,7 +35,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans T
 header{background:var(--brand);color:#fff;padding:12px 14px 10px}
 header h1{margin:0;font-size:19px}
 header .sub{font-size:12px;opacity:.88;margin-top:2px}
-.hbtn{border:0;border-radius:8px;padding:6px 9px;font-size:12px;font-weight:600;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.hbtn{border:0;border-radius:8px;padding:9px 11px;font-size:13px;min-height:42px;min-width:42px;font-weight:600;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
 .hbtn.on{background:#ffd54f;color:#222}
 .hbtn.home{font-size:16px;padding:4px 9px 5px}
 body.outdoor .hbtn.home{font-size:20px;padding:6px 12px 7px}
@@ -42,66 +43,87 @@ body.outdoor .hbtn.home{font-size:20px;padding:6px 12px 7px}
 .hbtn:disabled{opacity:.35;cursor:default}
 body.outdoor .hbtn.arrow{font-size:24px;padding:5px 13px 7px}
 #resp{margin-top:8px;font-size:13px;padding:6px 8px;background:#fff;color:#222;border-radius:8px;border:0;width:100%}
-.banner{background:#fff4d6;color:#6f5300;font-size:11.5px;padding:6px 14px;border-bottom:1px solid #f1e2b0}
+.banner{background:#fff4d6;color:#6f5300;font-size:12px;padding:6px 14px;border-bottom:1px solid #f1e2b0}
 main{flex:1;padding:12px 12px 90px}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5}
-nav button{flex:1;border:0;background:none;padding:8px 1px 10px;font-size:10.5px;color:var(--mute);cursor:pointer;line-height:1.2}
+nav button{flex:1;border:0;background:none;padding:9px 1px 11px;font-size:11.5px;min-height:56px;color:var(--mute);cursor:pointer;line-height:1.2}
 nav button .ic{display:block;font-size:20px;margin-bottom:2px}
 nav button.on{color:var(--brand);font-weight:700}
 nav button.sos{color:var(--crit)}
 nav button{position:relative}
 .nb{position:absolute;top:3px;left:calc(50% + 6px);background:var(--crit);color:#fff;border-radius:9px;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px;font-weight:700;font-style:normal}
-.danger-box input{width:22px!important;height:22px;flex:none;margin:0}
+.danger-box input{width:24px!important;height:24px;min-height:0!important;flex:none;margin:0}
 .danger-box{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;background:#fdecea;border:2px solid var(--crit);border-radius:10px;padding:10px;margin:0;color:#8e2a20}
 .card.attn{border:2px solid var(--crit)!important;background:#fff7f6}
 .attn .pill{font-size:12.5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-h2{font-size:15.5px;margin:4px 2px 10px}
-h3{font-size:14px;margin:0 0 6px}
-.muted{color:var(--mute);font-size:12.5px}
+h2{font-size:17px;margin:6px 2px 10px}
+h3{font-size:15.5px;margin:0 0 6px}
+.muted{color:var(--mute);font-size:13.5px;line-height:1.4}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
-.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#eef2f6;color:#334;margin:2px 4px 2px 0}
+.pill{display:inline-block;font-size:12.5px;padding:3px 9px;border-radius:99px;background:#eef2f6;color:#334;margin:2px 4px 2px 0}
 .pill.v{background:#fdeaea;color:#8e2a20}
 .lvl{color:#fff;font-weight:700}
 .Critical{background:var(--crit)}.High{background:var(--high)}.Medium{background:var(--med);color:#222}.Low{background:var(--ok)}
 .st-needs{background:#fdecea;color:var(--crit)}.st-enough{background:#e8f6ee;color:#1e7d46}.st-full{background:#eceff1;color:#455}
-.btn{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff;font-family:inherit}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-size:15px;min-height:46px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff;font-family:inherit}
 .btn.ghost{background:#e9eff5;color:var(--brand)}
 .btn.red{background:var(--crit)}
-.btn.sm{padding:7px 11px;font-size:12.5px}
+.btn.sm{padding:10px 13px;font-size:14px;min-height:42px}
+a.btn{display:inline-flex;align-items:center;justify-content:center}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.5;cursor:default}
 /* v22 water-level picker */
 .wpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
-.wbtn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 2px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15}
+.wbtn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 2px;font-size:12.5px;min-height:44px;font-weight:600;cursor:pointer;font-family:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15}
 .wbtn.on{border-color:var(--brand);background:#e6f0fa;box-shadow:0 0 0 2px var(--brand) inset}
 .wseg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.wseg .wbtn{flex-direction:row;padding:7px 10px;font-size:12.5px}
+.wseg .wbtn{flex-direction:row;padding:9px 12px;font-size:14px}
 body.outdoor .wbtn{font-size:14px;padding:9px 4px}
 .wbtn svg{width:30px!important;height:42px!important;flex:none;border-radius:0!important}
-textarea,input,select{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid #cfd6de;border-radius:9px;background:#fff;color:var(--ink)}
-label{font-size:12.5px;color:var(--mute);display:block;margin:8px 0 4px}
+/* v24: details blocks, mission steps, copy box, coordinator desk layout */
+details.card>summary{cursor:pointer;font-weight:700;font-size:15px;min-height:30px;list-style-position:inside}
+.steps{display:flex;gap:4px;margin:8px 0 2px}
+.ods{margin-top:8px;padding-left:9px;border-left:3px solid var(--line)}
+.steps span{flex:1;text-align:center;font-size:12.5px;padding:6px 2px;border-radius:8px;background:#eef2f6;color:var(--mute)}
+.steps span.on{background:var(--brand);color:#fff;font-weight:700}.steps span.ok{background:#e8f6ee;color:#1e7d46}
+.kitgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.kitgrid .check{font-size:14px}
+.cols>div{min-width:0}
+/* v25: official notice, no-entry, sitrep */
+#notice:empty{display:none}
+.nt{padding:10px 14px;font-size:14px;line-height:1.45;border-bottom:1px solid rgba(0,0,0,.15)}
+.nt b{display:block;font-size:12.5px;letter-spacing:.3px;text-transform:uppercase;margin-bottom:2px}
+.nt.evac{background:#5c0f0f;color:#fff}.nt.noentry{background:#111;color:#fff}.nt .ntm{font-size:12.5px;opacity:.9;margin-top:2px}.nt.more{background:#eef1f4;color:#1f4e79;padding:7px 14px;font-weight:700;cursor:pointer}.nt.warn{background:#ffd54f;color:#111}.nt.info{background:#1f4e79;color:#fff}
+.noentry{border:2px solid #111!important}
+.flag.stop{background:#111;color:#fff}
+body.wide .app{max-width:1200px} body.wide nav{max-width:1200px}
+body.wide main{max-width:760px;margin:0 auto;width:100%}
+body.wide.wcoord main{max-width:none}
+body.wide.wcoord .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+textarea,input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;min-height:46px;border:1px solid #cfd6de;border-radius:9px;background:#fff;color:var(--ink)}
+label{font-size:14px;color:var(--mute);display:block;margin:10px 0 5px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 svg{width:100%;height:auto;display:block;border-radius:10px}
 .site{cursor:pointer}
-.legend span{font-size:11px;margin-right:10px;white-space:nowrap}
+.legend span{font-size:12.5px;margin-right:10px;white-space:nowrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.kv{display:grid;grid-template-columns:115px 1fr;gap:4px 8px;font-size:13px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:5px 8px;font-size:14.5px}
 .kv div:nth-child(odd){color:var(--mute)}
-.feed div{font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
-.check{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:5px 0;color:var(--ink);margin:0}
-.check input{width:auto;transform:scale(1.2)}
+.feed div{font-size:13.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;padding:9px 0;min-height:42px;color:var(--ink);margin:0}
+.check input{width:auto;min-height:0;transform:scale(1.35)}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;z-index:9;max-width:90%;pointer-events:none}
 .toast.show{opacity:1}
 .bar{height:7px;background:#eef2f6;border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--brand)}
 .big{font-size:26px;font-weight:800}
 .emerg{background:#b02a1e;color:#fff;font-size:12px;padding:6px 14px;line-height:1.5}
-.emerg a{color:#fff;font-weight:800;text-decoration:underline;margin-right:8px;white-space:nowrap;display:inline-block}
+.emerg a{color:#fff;font-weight:800;text-decoration:underline;margin-right:8px;white-space:nowrap;display:inline-block;padding:6px 2px}
 .emerg small{opacity:.9}
 body.outdoor .emerg{font-size:14.5px}
-.flag{display:block;font-size:12px;margin-top:5px;padding:4px 8px;border-radius:8px;background:#fdecea;color:#8e2a20}
+.flag{display:block;font-size:13px;margin-top:5px;padding:4px 8px;border-radius:8px;background:#fdecea;color:#8e2a20}
 .flag.info{background:#eaf1f8;color:#1f4e79}.flag.warn{background:#fff3df;color:#8a5200}
 .zone{border:2px dashed #8a96a3;background:#f7f8fa}
 .lock{background:#fff8e6;border:1px dashed #d9b44a;color:#6f5300}
@@ -121,6 +143,25 @@ body.outdoor nav button{font-size:12px;color:#222;padding:10px 1px 12px}
 body.outdoor nav button .ic{font-size:24px}
 body.outdoor textarea,body.outdoor input,body.outdoor select{font-size:16.5px;border:2px solid #111;padding:12px}
 body.outdoor .check{font-size:16px;padding:8px 0}
+
+/* v33: calmer, roomier screens */
+.btn.line{background:#fff;color:var(--crit);border:2px solid var(--crit)}
+body.inapp header{padding:6px 10px}
+body.inapp #fwdBtn,body.inapp header h1{display:none}
+body.inapp .banner{display:none}
+body.inapp .emerg{padding:0 10px;display:flex;align-items:center;flex-wrap:wrap;column-gap:4px;font-size:12.5px}
+body.inapp .emerg a{padding:7px 4px;margin-right:4px}
+.pfoot{font-size:11.5px;color:var(--mute);text-align:center;padding:0 16px 96px;margin-top:-70px}
+body:not(.inapp) .pfoot{display:none}
+details.nt{padding:0}
+details.nt>summary{list-style:none;cursor:pointer;padding:8px 14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4}
+details.nt>summary::-webkit-details-marker{display:none}
+details.nt>summary b{display:inline;margin:0 4px 0 0}
+details.nt[open]>summary{display:block}
+details.nt .ntb{padding:0 14px 9px}
+.sec{font-size:12.5px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.4px;margin:18px 0 0;display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:12px}
+.sec i{font-style:normal;background:var(--brand);color:#fff;border-radius:50%;width:21px;height:21px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.sticky-send{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:4;margin:12px -14px -14px;padding:10px 14px 12px;background:linear-gradient(rgba(255,255,255,0),#fff 28%)}
 </style>
 </head>
 <body>
@@ -141,7 +182,9 @@ body.outdoor .check{font-size:16px;padding:8px 0}
   </header>
   <div class="banner" id="banner"></div>
   <div class="emerg" id="emerg"></div>
+  <div id="notice"></div>
   <main id="view"></main>
+  <div class="pfoot" id="pfoot"></div>
   <nav id="nav" style="display:none">
     <button data-v="map" class="on"><span class="ic">🗺️</span><span class="t"></span></button>
     <button data-v="report"><span class="ic">📝</span><span class="t"></span></button>
@@ -153,6 +196,7 @@ body.outdoor .check{font-size:16px;padding:8px 0}
   </nav>
 </div>
 <div class="toast" id="toast"></div>
+<div id="linkBox" class="card" role="dialog" style="display:none;position:fixed;left:10px;right:10px;bottom:84px;z-index:60;max-width:560px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.25)"></div>
 
 <script>
 /* ===================== [2] SAMPLE DATA (fictional) =====================
@@ -207,14 +251,14 @@ const SAFETY = {
 const EMERGENCY = [ // official numbers for the active response (Thailand)
   {n:"1784",l:{en:"Disaster (DDPM)",th:"ภัยพิบัติ ปภ."}},{n:"1669",l:{en:"Medical",th:"การแพทย์ฉุกเฉิน"}},{n:"191",l:{en:"Police",th:"ตำรวจ"}}];
 const ZONES = [ // areas with NO reports – shown as "unknown", never as safe
-  {id:"Z1",name:{en:"Moo 7 back lanes",th:"ซอยหลังหมู่ 7"},x:178,y:45,r:28,atRisk:3,team:null,checked:null},
-  {id:"Z2",name:{en:"Railway community",th:"ชุมชนริมทางรถไฟ"},x:385,y:262,r:28,atRisk:2,team:null,checked:null}];
+  {id:"Z1",keys:["moo 7","moo7","หมู่ 7","หมู่7"],name:{en:"Moo 7 back lanes",th:"ซอยหลังหมู่ 7"},x:178,y:45,r:28,atRisk:3,team:null,checked:null},
+  {id:"Z2",keys:["railway","rail line","ทางรถไฟ","รถไฟ"],name:{en:"Railway community",th:"ชุมชนริมทางรถไฟ"},x:385,y:262,r:28,atRisk:2,team:null,checked:null}];
 const OTHER_TEAMS = [ // other teams in the field (sample)
-  {name:"Songkhla Riders",size:6,returnBy:90,vehicle:"truck",trained:false,doctor:true,mission:2},
-  {name:"Hat Yai Boat 2",size:4,returnBy:20,vehicle:"boat",trained:true,doctor:false,mission:5},
-  {name:"Phatthalung Rescue",size:5,returnBy:240,vehicle:"boat",trained:true,doctor:false,mission:null},
-  {name:"Sadao Volunteers",size:8,returnBy:240,vehicle:"truck",trained:false,doctor:false,mission:null},
-  {name:"Ranot Boat Club",size:4,returnBy:240,vehicle:"boat",trained:false,doctor:true,mission:null}];
+  {name:"Songkhla Riders",phone:"0810000101",group:"indep",size:6,returnBy:90,vehicle:"truck",trained:false,doctor:true,mission:2},
+  {name:"Hat Yai Boat 2",phone:"0810000102",phone2:"0810000103",seen:{at:5,k:"f_arrived",p:{n:"Hat Yai Boat 2",id:5}},group:"ngo",size:4,returnBy:20,vehicle:"boat",trained:true,doctor:false,mission:5},
+  {name:"Phatthalung Rescue",phone:"0810000104",group:"cdv",size:5,returnBy:240,vehicle:"boat",trained:true,doctor:false,mission:null},
+  {name:"Sadao Volunteers",phone:"0810000105",group:"cdv",size:8,returnBy:240,vehicle:"truck",trained:false,doctor:false,mission:null},
+  {name:"Ranot Boat Club",phone:"0810000106",group:"indep",size:4,returnBy:240,vehicle:"boat",trained:false,doctor:true,mission:null}];
 // sample timing for each site (minutes relative to now; negative = in the past)
 const SEED_TIME = {1:{updated:-20},2:{updated:-15,takenBy:"Songkhla Riders",takenAt:-40,arrived:true},3:{updated:-60},
   4:{updated:-50},5:{updated:-10,danger:"swift",takenBy:"Hat Yai Boat 2",takenAt:-35,arrived:false},6:{updated:-90}};
@@ -235,6 +279,9 @@ const LABELS = {
   where:{ground:{en:"ground floor",th:"ชั้นล่าง"},upstairs:{en:"upstairs",th:"ชั้นบน"},roof:{en:"on the roof",th:"บนหลังคา"},out:{en:"already left / outside",th:"ออกมาแล้ว / อยู่ข้างนอก"}},
   fsos:{trapped:{en:"Trapped – we can't get out",th:"ติดอยู่ – ออกไม่ได้"},injured:{en:"Someone is injured or very sick",th:"มีคนบาดเจ็บหรือป่วยหนัก"},
         rising:{en:"Water is rising fast",th:"น้ำขึ้นเร็วมาก"},evac:{en:"We need to be evacuated now",th:"ต้องการอพยพตอนนี้"}},
+  grp:{cdv:{en:"Civil defence volunteers (local government)",th:"อาสาสมัครป้องกันภัยฝ่ายพลเรือน (อปพร.)",short:{en:"civil defence",th:"อปพร."}},
+       ngo:{en:"Foundation / NGO",th:"มูลนิธิ / องค์กร",short:{en:"foundation",th:"มูลนิธิ"}},
+       indep:{en:"Independent volunteer group",th:"กลุ่มอาสาอิสระ",short:{en:"independent",th:"อิสระ"}}},
   level:{Critical:{en:"Critical",th:"วิกฤต"},High:{en:"High",th:"สูง"},Medium:{en:"Medium",th:"ปานกลาง"},Low:{en:"Low",th:"ต่ำ"}},
   status:{needs:{en:"Needs help",th:"ต้องการความช่วยเหลือ"},enough:{en:"Enough",th:"เพียงพอ"},full:{en:"Full – go elsewhere",th:"เต็ม – ไปที่อื่น"}},
   sos:{stuck:{en:"Stuck – vehicle/boat failure",th:"ติดค้าง – รถ/เรือเสีย"},medical:{en:"Medical emergency in team",th:"เหตุฉุกเฉินทางการแพทย์ในทีม"},
@@ -263,6 +310,57 @@ const LABELS = {
    whole "en" block, renaming it (e.g. "id"), and translating the text.  */
 const T = {
 en:{
+ ntTextTh:"Notice in Thai (required)",ntTextEn:"In English (optional, so foreign visitors and volunteers can read it)",ntTextEnPh:"e.g. Evacuate Moo 3 and Moo 4 Khlong Hae before 18:00.",
+ ntNeedTh:"Write the notice in Thai",ntThaiOnly:"Thai only",ntTapMore:"Tap to read",
+ secWhat:"What is happening",secWater:"Water",secPhone:"Your phone",protoNote:"Prototype with sample data · {ai} · This app does not replace emergency services.",
+ ntHint2:"Relay orders and warnings from the authorities. Each notice has an area and an end time. Several can be live at once; the most serious shows first.",
+ ntArea:"Area",ntAllAreas:"All areas",ntEnds:"Ends",ntUntil:"Until cancelled",ntHours:"After {n} hours",nt_noentry:"No-entry order",
+ ntActiveT:"Live notices ({n})",ntNone:"No notice is live.",ntNewT:"Post a new notice",ntEndsAt:"until {t}",ntNoEnd:"until cancelled",
+ ntSoon:"⏰ Ends in {n} min – extend it if the order still stands",ntEndNow:"End now",ntExtend:"Extend 6 hours",ntLogT:"Ended notices ({n})",
+ ntWhy_ended:"ended by the coordinator",ntWhy_expired:"end time reached",ntEndedNote:"An ended notice does not mean the area is safe. Only the authority that issued an order can lift it.",
+ ntOrderNote:"Evacuation and no-entry orders last until the authority lifts them, so they start as 'until cancelled'. Warnings start at 12 hours.",
+ ntMore:"+{n} more notice(s) ▾",ntOther:"{n} notice(s) for other areas ▾",ntShowLess:"Show fewer ▴",attnNt:"⏰ {n} notice(s) ending soon",
+ f_ntEnd:"Official notice ended: {x}",f_ntExp:"Official notice reached its end time: {x}",f_ntExt:"Official notice extended: {x}",t_ntEnd:"Notice ended",t_ntExt:"Extended by 6 hours",
+ gpsFailFam:"GPS isn't available here. Type the area or village and a landmark below instead.",
+ lbTitle:"This window can't open Maps",lbText:"It may be a preview that blocks new tabs. Copy the link below and paste it into your browser, or open the app in a normal browser tab.",lbCopy:"Copy link",lbClose:"Close",mapTapHub:"Tap A or B to open it in Maps.",
+ odHead:"{p} people · {v} · expected back {t} · {m} min overdue",od1:"1. Contact the team",odTeamPh:"📞 Team phone",odBackPh:"📞 Backup phone",
+ odReached:"✓ Reached – they're safe",odNoAns:"✗ No answer",odNoAnsAt:"No answer at {t}. Keep trying while you start the search.",
+ od2:"2. Last known place",odLastHeard:"Last heard at {t}: {x}",odNoSeen:"Nothing heard since check-in",odNoSite:"Not on a mission – ask other teams and the gathering points",odSiteLine:"Mission: {x}",
+ od3:"3. Send a search team",odSearchHint:"Free teams that can reach this place, best fit first. At least 2 people. They report to you when they arrive, and only water-rescue trained teams enter fast water.",
+ odSend:"Send to search",odSent:"🔎 {n} sent to search at {t}",odNoFree:"No free team can reach this place – go to step 4 now",odAfterNoAns:"First try to reach them (step 1).",
+ od4:"4. Report missing to officials",odMissingBtn:"📞 Report as missing to 1784",odMissingDone:"✓ Recorded as possibly missing. The real system forwards it to DDPM; this demo never calls 1784.",
+ odWhen:"Do this now if the search team finds nothing, or if they were in fast water.",odFound:"Found safe – close",
+ teamPhoneB:"Backup phone – another member (optional)",
+ f_odNoAns:"No answer from {n} (overdue)",f_odSafe:"{n} confirmed safe",f_odSearch:"{s} sent to search for {n}",f_odMissing:"🚨 {n} reported to officials as possibly missing",f_odStand:"{s}: search stood down",t_odSafe:"Marked safe – return time extended 1 hour",
+ areaLbl:"Area or village",areaPh:"Start typing, e.g. Tha Kham or M.7",detLbl:"House, soi or landmark",detPh:"e.g. Soi 5, house 12, blue roof – or paste a map link",
+ whereHint2:"Pick the area from the suggestions. Short forms and small spelling mistakes are fine. The coordinator checks every match.",
+ whereThey:"Where are they?",gpsOtherTip:"⚠ Your GPS shows where YOU are, not them. Type where they are, or paste a map link they sent you.",
+ pinFound:"📍 Map point found in the link: {x}",linkKept:"🔗 Short map link added. The coordinator will open it.",linkOpen:"🔗 Open the map link",pinTag:"map link",
+ senderGps:"📱 The GPS is the sender's, not where the people are",senderGpsTxt:"Sender's GPS (not where the people are)",hintsT:"Did you mean:",
+ exampleArea:"Tha Kham",exampleDet:"Riverside, near the temple, 2-storey house with a blue roof",
+ whereLbl:"Where are you?",wherePh:"Village or moo, soi, house number, or a landmark",whereHint:"Tap GPS if you can, and also write the place in your own words. The coordinator will match it to the map.",
+ examplePlace:"Tha Kham riverside, near the temple, 2-storey house with a blue roof",placeSaid:"Reporter says they are at",matchLbl:"Match this report to",
+ matchSugg:"🔎 Suggested from the words they typed: {x}. Check before you verify.",matchArea:"🔎 Mentions the {x} area",placeSiteLbl:"Reporter's description",
+ famMapTitle:"Help near you",famMyRep:"Your latest report",famNoRep:"You haven't sent a report from this phone.",famRepBtn:"Ask for help",
+ famHelpLegend:"Volunteers are working in this area",famStayT:"While you wait",
+ famStay:"Stay in the highest safe place you can reach. Go to a gathering point only if the way there is safe. Never walk or drive through fast-moving water.",
+ famHubsT:"Gathering points and shelters",famAreasT:"Areas where volunteers are working now",famNoAreas:"No active areas right now.",
+ famPrivacy:"To keep everyone safe, this page does not show rankings, exact places or team names. A coordinator checks every report.",
+ grpLbl:"Your group",offTools:"🏛️ Official tools",neSet:"Mark: no entry by official order",neLift:"Lift the no-entry order",neBy:"Ordered by",neByPh:"e.g. Songkhla Provincial Director",neWhy:"Reason (optional)",neWhyPh:"e.g. dam release, live power lines",
+ neFlag:"No entry by official order ({b}, {t})",neAssign:"⛔ No entry by official order – hand the case to officials (copy the summary above)",t_noEntry:"No entry by official order – teams can't go to this site",
+ t_noEntrySet:"Marked: no entry. Teams can't take or be assigned this site.",t_noEntryOff:"No-entry order lifted",f_noEntry:"⛔ Site {id} closed by official order",f_noEntryOff:"Site {id} reopened (official order lifted)",
+ csBtn:"Copy case summary for officials",csRead:"Read this out to 1784 or paste it to the official rescue team:",t_copied2:"Copied",
+ ntBtn:"Official notice",ntTitle:"Post an official notice to everyone",ntHint:"Relay an evacuation order, warning or instruction from the authorities. It shows at the top of every screen, for every role, until you clear it.",
+ ntLive:"A notice is live since {t}. Posting again replaces it.",ntType:"Type",nt_evac:"Evacuation order",nt_warn:"Warning",nt_info:"Information",ntBy:"Issued by (required)",ntByPh:"e.g. Songkhla Provincial Director / DDPM Songkhla",
+ ntText:"Notice",ntTextPh:"e.g. Evacuate Moo 3 and Moo 4 Khlong Hae before 18:00. Water release expected.",ntPost:"Post to everyone",ntClear:"Clear notice",ntNeedText:"Write the notice",ntNeedBy:"Say who issued the order",
+ t_notice:"Notice posted to every screen",t_noticeOff:"Notice cleared",f_notice:"📢 Official notice posted: {x}",f_noticeOff:"Official notice cleared",ntHead:"Official notice",ntIssued:"Issued by: {x} · relayed by the coordinator desk",
+ srBtn:"Situation report",srTitle:"Situation report for the operations room",srHint:"Area-level counts only: no names, phone numbers or exact addresses. Copy it into LINE or email, or download a spreadsheet (CSV with HXL tags).",
+ srCopy:"Copy report",srCsv:"Download CSV",t_csv:"CSV downloaded",f_sitrep:"📄 Situation report exported",
+ kitBefore:"🎒 Before you leave: safety kit",kitCount:"{n} of {m} packed",stepGo:"Go to site",stepArrive:"Arrive",stepReport:"Report",
+ reportAfterArrive:"The mission report opens after you confirm arrival.",otherSites:"Other sites that need help ({n})",mapMeet:"🧭 Meeting point",mapDest:"📍 Destination",
+ gotIt:"Your report reached the coordinators at {t}",gotItNext:"Keep your phone on. Updates appear here and under My reports. If life is in danger, also call 1784.",
+ offTitle:"No internet right now",offRep:"Write your report anyway, then tap \"Copy report\" and send it by LINE or SMS to a rescue group or someone with signal. If life is in danger, call 1784.",
+ copyBtn:"Copy report (to send by LINE or SMS)",noLocTxt:"location not given",t_copied:"Report copied – paste it into LINE or SMS",t_copyManual:"Select the text below and copy it",
  locPick:"— Choose where you are (or tap GPS) —",gpsTip:"GPS is the fastest way for rescuers to find you.",fl_noLoc:"📍 No location given – call the reporter",
  t_sentNoLoc:"Sent. No location was given – if you can, tap GPS and send an update.",t_sentNoPhone:"Sent. Without a phone number rescuers can't call you back – keep this app open.",
  dangerCallNow:"Call now – don't wait for the app:",useExample2:"🧪 Demo example",
@@ -277,11 +375,11 @@ en:{
  w_trendQ:"Is the water still rising?",w_whereQ:"Where are the people now?",w_current:"🌊 The water is flowing fast (strong current)",
  w_peopleAre:"people",w_tapped:"tapped by reporter",w_fromText:"read from message",w_fast:"fast current",w_aiRead:"AI read \"{x}\" in the message",
  w_by_reporter:"Reported by the family",w_by_ai:"Read from the message by AI",w_by_team:"Updated by a team on site",w_by_coord:"Entered by the coordinator",
- fl_depthDiff:"Reporter tapped \"{a}\" but the message says \"{b}\" – call to check",
+ fl_depthDiff:"Reporter tapped \"{a}\" but the message says \"{b}\" – call to check. Scored and routed on the deeper level until checked",
  w_cant:"Your {v} can't reach this site: water is {d}. Needs: {x}.",w_cantNow:"At this water level your {v} can't reach the site – tell the coordinator",
  w_update:"💧 Water level now (update for other teams)",w_save:"Update",t_water:"Water level updated",f_water:"{n} updated the water at site {id}: {d}",
  appSub:"Open, global volunteer coordination for any disaster",
- banner:"Prototype · All locations, people and guides are SAMPLE DATA · AI is simulated in the browser",
+ banner:"Prototype · All locations, people and guides are SAMPLE DATA · {ai}",
  nav_map:"Needs map",nav_apply:"Apply",nav_report:"Report",nav_team:"My team",nav_guides:"Guides",nav_coord:"Coordinator",nav_sos:"SOS",
  outdoor:"☀ Outdoor",
  liveMap:"Live needs map",priority:"Priority list (AI-ranked)",legendHub:"Gathering point",mapNote:"Schematic sample map · not to scale",sample:"(sample)",
@@ -415,7 +513,7 @@ en:{
  leadQ:"I will lead a team (team leader)",idType:"ID document",id_th:"Thai national ID card",id_pp:"Passport",idNum:"ID / passport number",
  idLeadNote:"Team leaders must give an ID number. In this demo only the last 4 digits are kept; the real version checks it against the ID photo, with PDPA consent.",
  badThaiId:"Please enter a valid 13-digit Thai ID number",badPassport:"Please enter a valid passport number (6–9 letters or digits)",leaderTag:"Team leader",
- aiAuto:"🤖 AI sorted automatically",verifyPub:"Verify & publish",batchVerify:"✓ Verify all Medium/Low without warnings ({n})",t_batch:"{n} report(s) verified and published",
+ aiAuto:"🤖 AI sorted automatically",aiReal:"🤖 Real AI ({m})",aiAsking:"⏳ Asking the real AI… (the level above is the simulated one for now)",aiSim:"⚙️ Simulated AI (keyword rules in this page)",aiFallback:"⚙️ Server keyword fallback (Ollama is off)",aiSays:"{n} · {p} people · vulnerable {v} · urgency {u}{l}",aiRaised:"⬆ Real AI raised the level",aiPlace:" · place: {x}",aiChipReal:"🟢 Real AI connected · {m}",aiChipFb:"🟠 AI server is on, but Ollama is off: keyword fallback",aiChipOff:"⚪ AI server not reached: simulated AI in this page",aiChipChk:"Checking the AI server…",aiAddr:"AI server address",aiRetry:"Check again",aiNoteReal:"real AI (Ollama on this laptop)",aiNoteSim:"AI simulated in the browser",verifyPub:"Verify & publish",batchVerify:"✓ Verify all Medium/Low without warnings ({n})",t_batch:"{n} report(s) verified and published",
  fl_dup:"Same place as Site {x} – possible duplicate",fl_mismatch:"Doesn't match this site's last known water level – call to check",fl_dangerLow:"Life-danger box ticked but the message shows no danger – call to check",
  verifyClock:"⏱ Auto-published as unverified in {n} min if not checked",f_autoPub:"Critical report not checked in {n} min – published as unverified and escalated",
  critCoord:"Critical cases are assigned by the coordinator. Your team shows as free on the Dispatch board.",critOpen:"No team for 30 min – any trained team may take it now",
@@ -433,6 +531,57 @@ en:{
  sugGuide:"🧭 New to this area? A verified local guide knows the safe routes.",sugGuideBtn:"Request a verified guide",sugNo:"No thanks",noFit:"{n} free team(s), but none can reach this site or none is trained for swift water",f_asgCancel:"Coordinator cancelled {n}'s assignment to {x}",teamMax:"Team size must be between 2 and 50",badPhone:"Enter a valid phone number (digits only)"
 },
 th:{
+ ntTextTh:"ข้อความประกาศภาษาไทย (จำเป็น)",ntTextEn:"ภาษาอังกฤษ (ไม่บังคับ ให้นักท่องเที่ยวและอาสาต่างชาติอ่านได้)",ntTextEnPh:"เช่น Evacuate Moo 3 and Moo 4 Khlong Hae before 18:00.",
+ ntNeedTh:"กรุณาเขียนประกาศเป็นภาษาไทย",ntThaiOnly:"มีเฉพาะภาษาไทย",ntTapMore:"แตะเพื่ออ่าน",
+ secWhat:"เกิดอะไรขึ้น",secWater:"ระดับน้ำ",secPhone:"เบอร์โทรของคุณ",protoNote:"ต้นแบบ ใช้ข้อมูลตัวอย่าง · {ai} · แอปนี้ไม่ได้แทนที่หน่วยงานฉุกเฉินทางการ",
+ ntHint2:"ส่งต่อคำสั่งและคำเตือนจากทางการ แต่ละประกาศมีพื้นที่และเวลาสิ้นสุด มีหลายประกาศพร้อมกันได้ ประกาศที่ร้ายแรงที่สุดแสดงก่อน",
+ ntArea:"พื้นที่",ntAllAreas:"ทุกพื้นที่",ntEnds:"สิ้นสุด",ntUntil:"จนกว่าจะยกเลิก",ntHours:"หลัง {n} ชั่วโมง",nt_noentry:"คำสั่งห้ามเข้าพื้นที่",
+ ntActiveT:"ประกาศที่มีผลอยู่ ({n})",ntNone:"ไม่มีประกาศที่มีผลอยู่",ntNewT:"ส่งประกาศใหม่",ntEndsAt:"ถึง {t}",ntNoEnd:"จนกว่าจะยกเลิก",
+ ntSoon:"⏰ จะสิ้นสุดใน {n} นาที – ขยายเวลาหากคำสั่งยังมีผล",ntEndNow:"สิ้นสุดตอนนี้",ntExtend:"ขยาย 6 ชั่วโมง",ntLogT:"ประกาศที่สิ้นสุดแล้ว ({n})",
+ ntWhy_ended:"ผู้ประสานงานสิ้นสุดประกาศ",ntWhy_expired:"ครบเวลาสิ้นสุด",ntEndedNote:"ประกาศที่สิ้นสุดแล้วไม่ได้แปลว่าพื้นที่ปลอดภัย มีเพียงหน่วยงานที่ออกคำสั่งเท่านั้นที่ยกเลิกคำสั่งได้",
+ ntOrderNote:"คำสั่งอพยพและคำสั่งห้ามเข้าพื้นที่มีผลจนกว่าทางการจะยกเลิก จึงตั้งต้นเป็น 'จนกว่าจะยกเลิก' ส่วนคำเตือนตั้งต้นที่ 12 ชั่วโมง",
+ ntMore:"+อีก {n} ประกาศ ▾",ntOther:"ประกาศสำหรับพื้นที่อื่น {n} รายการ ▾",ntShowLess:"แสดงน้อยลง ▴",attnNt:"⏰ ประกาศ {n} รายการใกล้สิ้นสุด",
+ f_ntEnd:"สิ้นสุดประกาศทางการ: {x}",f_ntExp:"ประกาศทางการครบเวลาสิ้นสุด: {x}",f_ntExt:"ขยายเวลาประกาศทางการ: {x}",t_ntEnd:"สิ้นสุดประกาศแล้ว",t_ntExt:"ขยายเวลา 6 ชั่วโมงแล้ว",
+ gpsFailFam:"ใช้ GPS ที่นี่ไม่ได้ โปรดพิมพ์พื้นที่หรือหมู่บ้าน และจุดสังเกตด้านล่างแทน",
+ lbTitle:"หน้าต่างนี้เปิดแผนที่ไม่ได้",lbText:"อาจเป็นหน้าตัวอย่างที่ไม่อนุญาตให้เปิดแท็บใหม่ คัดลอกลิงก์ด้านล่างไปวางในเบราว์เซอร์ หรือเปิดแอปในแท็บเบราว์เซอร์ปกติ",lbCopy:"คัดลอกลิงก์",lbClose:"ปิด",mapTapHub:"แตะ A หรือ B เพื่อเปิดในแผนที่",
+ odHead:"{p} คน · {v} · ควรกลับ {t} · เกินมา {m} นาที",od1:"1. ติดต่อทีม",odTeamPh:"📞 เบอร์ทีม",odBackPh:"📞 เบอร์สำรอง",
+ odReached:"✓ ติดต่อได้ – ปลอดภัย",odNoAns:"✗ ไม่มีผู้รับสาย",odNoAnsAt:"ไม่มีผู้รับสายเมื่อ {t} โทรต่อไปพร้อมกับเริ่มการค้นหา",
+ od2:"2. ตำแหน่งล่าสุดที่ทราบ",odLastHeard:"ติดต่อล่าสุดเมื่อ {t}: {x}",odNoSeen:"ไม่มีข่าวตั้งแต่เช็กอิน",odNoSite:"ไม่ได้อยู่ในภารกิจ – สอบถามทีมอื่นและจุดรวมพล",odSiteLine:"ภารกิจ: {x}",
+ od3:"3. ส่งทีมค้นหา",odSearchHint:"ทีมว่างที่ไปถึงที่นี่ได้ เรียงจากเหมาะสมที่สุด อย่างน้อย 2 คน แจ้งกลับเมื่อถึง และเฉพาะทีมที่ผ่านการฝึกกู้ภัยทางน้ำเท่านั้นที่ลงน้ำไหลเชี่ยว",
+ odSend:"ส่งไปค้นหา",odSent:"🔎 ส่ง {n} ไปค้นหาเมื่อ {t}",odNoFree:"ไม่มีทีมว่างที่ไปถึงได้ – ทำขั้นที่ 4 ทันที",odAfterNoAns:"ลองติดต่อทีมก่อน (ขั้นที่ 1)",
+ od4:"4. แจ้งหน่วยงานทางการว่าสูญหาย",odMissingBtn:"📞 แจ้ง 1784 ว่าอาจสูญหาย",odMissingDone:"✓ บันทึกว่าอาจสูญหายแล้ว ระบบจริงจะส่งเรื่องต่อ ปภ. ตัวสาธิตนี้ไม่โทร 1784 จริง",
+ odWhen:"ทำทันทีถ้าทีมค้นหาไม่พบ หรือทีมอยู่ในน้ำไหลเชี่ยว",odFound:"พบแล้ว ปลอดภัย – ปิดเรื่อง",
+ teamPhoneB:"เบอร์สำรอง – สมาชิกคนอื่น (ไม่บังคับ)",
+ f_odNoAns:"ติดต่อ {n} ไม่ได้ (เกินเวลา)",f_odSafe:"{n} ยืนยันว่าปลอดภัย",f_odSearch:"ส่ง {s} ไปค้นหา {n}",f_odMissing:"🚨 แจ้งหน่วยงานทางการว่า {n} อาจสูญหาย",f_odStand:"{s}: ยุติการค้นหา",t_odSafe:"บันทึกว่าปลอดภัย – ขยายเวลากลับ 1 ชั่วโมง",
+ areaLbl:"พื้นที่หรือหมู่บ้าน",areaPh:"เริ่มพิมพ์ เช่น ท่าข้าม หรือ ม.7",detLbl:"บ้านเลขที่ ซอย หรือจุดสังเกต",detPh:"เช่น ซอย 5 บ้านเลขที่ 12 หลังคาสีฟ้า – หรือวางลิงก์แผนที่",
+ whereHint2:"เลือกพื้นที่จากคำแนะนำ พิมพ์ย่อหรือสะกดผิดเล็กน้อยได้ ผู้ประสานงานจะตรวจสอบทุกครั้ง",
+ whereThey:"พวกเขาอยู่ที่ไหน?",gpsOtherTip:"⚠ GPS แสดงตำแหน่งของคุณ ไม่ใช่ของพวกเขา โปรดพิมพ์ว่าพวกเขาอยู่ที่ไหน หรือวางลิงก์แผนที่ที่เขาส่งมา",
+ pinFound:"📍 พบจุดบนแผนที่จากลิงก์: {x}",linkKept:"🔗 เพิ่มลิงก์แผนที่แบบสั้นแล้ว ผู้ประสานงานจะเปิดดู",linkOpen:"🔗 เปิดลิงก์แผนที่",pinTag:"ลิงก์แผนที่",
+ senderGps:"📱 GPS เป็นของผู้ส่ง ไม่ใช่ตำแหน่งของผู้ประสบภัย",senderGpsTxt:"GPS ของผู้ส่ง (ไม่ใช่ตำแหน่งของผู้ประสบภัย)",hintsT:"หมายถึง:",
+ exampleArea:"ท่าข้าม",exampleDet:"ริมน้ำ ใกล้วัด บ้าน 2 ชั้นหลังคาสีฟ้า",
+ whereLbl:"คุณอยู่ที่ไหน?",wherePh:"หมู่บ้านหรือหมู่ ซอย บ้านเลขที่ หรือจุดสังเกต",whereHint:"แตะ GPS ถ้าทำได้ และพิมพ์สถานที่ด้วยคำของคุณเองด้วย ผู้ประสานงานจะจับคู่กับแผนที่ให้",
+ examplePlace:"ท่าข้าม ริมน้ำ ใกล้วัด บ้าน 2 ชั้นหลังคาสีฟ้า",placeSaid:"ผู้แจ้งบอกว่าอยู่ที่",matchLbl:"จับคู่รายงานนี้กับ",
+ matchSugg:"🔎 แนะนำจากคำที่พิมพ์: {x} โปรดตรวจสอบก่อนยืนยัน",matchArea:"🔎 กล่าวถึงพื้นที่ {x}",placeSiteLbl:"คำบอกตำแหน่งจากผู้แจ้ง",
+ famMapTitle:"ความช่วยเหลือใกล้คุณ",famMyRep:"รายงานล่าสุดของคุณ",famNoRep:"คุณยังไม่ได้ส่งรายงานจากโทรศัพท์เครื่องนี้",famRepBtn:"ขอความช่วยเหลือ",
+ famHelpLegend:"อาสาสมัครกำลังทำงานในพื้นที่นี้",famStayT:"ระหว่างรอ",
+ famStay:"อยู่ในที่สูงที่ปลอดภัยที่สุดที่ไปถึงได้ ไปจุดรวมพลเฉพาะเมื่อเส้นทางปลอดภัย ห้ามเดินหรือขับรถผ่านน้ำที่ไหลเชี่ยว",
+ famHubsT:"จุดรวมพลและศูนย์พักพิง",famAreasT:"พื้นที่ที่อาสาสมัครกำลังทำงานอยู่ตอนนี้",famNoAreas:"ตอนนี้ยังไม่มีพื้นที่ที่กำลังทำงาน",
+ famPrivacy:"เพื่อความปลอดภัยของทุกคน หน้านี้ไม่แสดงลำดับความเร่งด่วน ตำแหน่งที่แน่นอน หรือชื่อทีม ผู้ประสานงานตรวจทุกรายงาน",
+ grpLbl:"กลุ่มของคุณ",offTools:"🏛️ เครื่องมือสำหรับทางการ",neSet:"ทำเครื่องหมาย: ห้ามเข้าตามคำสั่งทางการ",neLift:"ยกเลิกคำสั่งห้ามเข้า",neBy:"สั่งโดย",neByPh:"เช่น ผู้อำนวยการจังหวัดสงขลา",neWhy:"เหตุผล (ไม่บังคับ)",neWhyPh:"เช่น ปล่อยน้ำจากเขื่อน สายไฟฟ้ามีไฟ",
+ neFlag:"ห้ามเข้าตามคำสั่งทางการ ({b}, {t})",neAssign:"⛔ ห้ามเข้าตามคำสั่งทางการ – ส่งต่อเรื่องให้เจ้าหน้าที่ (คัดลอกสรุปด้านบน)",t_noEntry:"ห้ามเข้าตามคำสั่งทางการ – ทีมไปพื้นที่นี้ไม่ได้",
+ t_noEntrySet:"ทำเครื่องหมายห้ามเข้าแล้ว ทีมรับหรือถูกมอบหมายพื้นที่นี้ไม่ได้",t_noEntryOff:"ยกเลิกคำสั่งห้ามเข้าแล้ว",f_noEntry:"⛔ พื้นที่ {id} ปิดตามคำสั่งทางการ",f_noEntryOff:"พื้นที่ {id} เปิดอีกครั้ง (ยกเลิกคำสั่ง)",
+ csBtn:"คัดลอกสรุปเหตุการณ์ให้เจ้าหน้าที่",csRead:"อ่านให้ 1784 ฟัง หรือวางส่งให้ทีมกู้ภัยของทางการ:",t_copied2:"คัดลอกแล้ว",
+ ntBtn:"ประกาศทางการ",ntTitle:"ส่งประกาศทางการถึงทุกคน",ntHint:"ส่งต่อคำสั่งอพยพ คำเตือน หรือคำแนะนำจากทางการ จะแสดงด้านบนทุกหน้าจอ ทุกบทบาท จนกว่าจะลบ",
+ ntLive:"มีประกาศอยู่ตั้งแต่ {t} ส่งใหม่จะแทนที่ของเดิม",ntType:"ประเภท",nt_evac:"คำสั่งอพยพ",nt_warn:"คำเตือน",nt_info:"ข้อมูล",ntBy:"ออกโดย (จำเป็น)",ntByPh:"เช่น ผู้อำนวยการจังหวัดสงขลา / ปภ.สงขลา",
+ ntText:"ประกาศ",ntTextPh:"เช่น อพยพหมู่ 3 และหมู่ 4 คลองแห ก่อน 18:00 คาดว่าจะมีการปล่อยน้ำ",ntPost:"ส่งถึงทุกคน",ntClear:"ลบประกาศ",ntNeedText:"กรุณาเขียนประกาศ",ntNeedBy:"กรุณาระบุผู้ออกคำสั่ง",
+ t_notice:"ส่งประกาศถึงทุกหน้าจอแล้ว",t_noticeOff:"ลบประกาศแล้ว",f_notice:"📢 ส่งประกาศทางการ: {x}",f_noticeOff:"ลบประกาศทางการแล้ว",ntHead:"ประกาศทางการ",ntIssued:"ออกโดย: {x} · ส่งต่อโดยโต๊ะผู้ประสานงาน",
+ srBtn:"รายงานสถานการณ์",srTitle:"รายงานสถานการณ์สำหรับศูนย์บัญชาการ",srHint:"ตัวเลขระดับพื้นที่เท่านั้น ไม่มีชื่อ เบอร์โทร หรือที่อยู่ คัดลอกไปวางใน LINE หรืออีเมล หรือดาวน์โหลดเป็นตาราง (CSV พร้อมแท็ก HXL)",
+ srCopy:"คัดลอกรายงาน",srCsv:"ดาวน์โหลด CSV",t_csv:"ดาวน์โหลด CSV แล้ว",f_sitrep:"📄 ส่งออกรายงานสถานการณ์",
+ kitBefore:"🎒 ก่อนออกเดินทาง: อุปกรณ์ความปลอดภัย",kitCount:"เตรียมแล้ว {n} จาก {m}",stepGo:"ไปที่พื้นที่",stepArrive:"ถึงแล้ว",stepReport:"รายงาน",
+ reportAfterArrive:"แบบรายงานภารกิจจะเปิดหลังจากยืนยันว่าถึงแล้ว",otherSites:"พื้นที่อื่นที่ต้องการความช่วยเหลือ ({n})",mapMeet:"🧭 จุดนัดพบ",mapDest:"📍 จุดหมาย",
+ gotIt:"รายงานของคุณถึงผู้ประสานงานแล้ว เวลา {t}",gotItNext:"เปิดโทรศัพท์ไว้ ความคืบหน้าจะแสดงที่นี่และใน รายงานของฉัน ถ้ามีอันตรายถึงชีวิต โทร 1784 ด้วย",
+ offTitle:"ตอนนี้ไม่มีอินเทอร์เน็ต",offRep:"เขียนรายงานไว้ก่อน แล้วแตะ \"คัดลอกรายงาน\" ส่งทาง LINE หรือ SMS ให้กลุ่มกู้ภัยหรือคนที่มีสัญญาณ ถ้ามีอันตรายถึงชีวิต โทร 1784",
+ copyBtn:"คัดลอกรายงาน (ส่งทาง LINE หรือ SMS)",noLocTxt:"ไม่ได้ระบุตำแหน่ง",t_copied:"คัดลอกแล้ว – วางใน LINE หรือ SMS ได้เลย",t_copyManual:"เลือกข้อความด้านล่างแล้วคัดลอก",
  locPick:"— เลือกตำแหน่งของคุณ (หรือแตะ GPS) —",gpsTip:"GPS ช่วยให้ทีมช่วยเหลือหาคุณเจอเร็วที่สุด",fl_noLoc:"📍 ไม่ได้ระบุตำแหน่ง – โทรหาผู้แจ้ง",
  t_sentNoLoc:"ส่งแล้ว ไม่มีตำแหน่ง – ถ้าทำได้ แตะ GPS แล้วส่งข้อมูลเพิ่ม",t_sentNoPhone:"ส่งแล้ว ไม่มีเบอร์โทร ทีมช่วยเหลือจะโทรกลับไม่ได้ – เปิดแอปนี้ไว้",
  dangerCallNow:"โทรเลย – ไม่ต้องรอแอป:",useExample2:"🧪 ตัวอย่างสาธิต",
@@ -447,11 +596,11 @@ th:{
  w_trendQ:"น้ำยังสูงขึ้นอยู่ไหม?",w_whereQ:"ตอนนี้คนอยู่ที่ไหน?",w_current:"🌊 น้ำไหลเชี่ยว (กระแสแรง)",
  w_peopleAre:"คนอยู่",w_tapped:"ผู้แจ้งเลือกเอง",w_fromText:"อ่านจากข้อความ",w_fast:"กระแสน้ำแรง",w_aiRead:"AI อ่านจากข้อความได้ว่า \"{x}\"",
  w_by_reporter:"ครอบครัวแจ้ง",w_by_ai:"AI อ่านจากข้อความ",w_by_team:"ทีมในพื้นที่อัปเดต",w_by_coord:"ผู้ประสานงานบันทึก",
- fl_depthDiff:"ผู้แจ้งเลือก \"{a}\" แต่ข้อความบอก \"{b}\" – โทรตรวจสอบ",
+ fl_depthDiff:"ผู้แจ้งเลือก \"{a}\" แต่ข้อความบอก \"{b}\" – โทรตรวจสอบ ระหว่างนี้ใช้ระดับที่ลึกกว่าในการจัดลำดับและเลือกพาหนะ",
  w_cant:"{v} ของคุณเข้าพื้นที่นี้ไม่ได้: น้ำ{d} ต้องใช้: {x}",w_cantNow:"ระดับน้ำนี้ {v} ของคุณเข้าไม่ได้ – แจ้งผู้ประสานงาน",
  w_update:"💧 ระดับน้ำตอนนี้ (อัปเดตให้ทีมอื่น)",w_save:"อัปเดต",t_water:"อัปเดตระดับน้ำแล้ว",f_water:"{n} อัปเดตระดับน้ำที่พื้นที่ {id}: {d}",
  appSub:"ระบบประสานอาสาสมัครแบบเปิด สำหรับภัยพิบัติทุกประเภททั่วโลก",
- banner:"ต้นแบบ · สถานที่ ผู้คน และไกด์ทั้งหมดเป็นข้อมูลตัวอย่าง · AI จำลองการทำงานในเบราว์เซอร์",
+ banner:"ต้นแบบ · สถานที่ ผู้คน และไกด์ทั้งหมดเป็นข้อมูลตัวอย่าง · {ai}",
  nav_map:"แผนที่",nav_apply:"สมัคร",nav_report:"แจ้งเหตุ",nav_team:"ทีมของฉัน",nav_guides:"ไกด์",nav_coord:"ผู้ประสานงาน",nav_sos:"ขอช่วย",
  outdoor:"☀ กลางแจ้ง",
  liveMap:"แผนที่ความต้องการแบบเรียลไทม์",priority:"ลำดับความเร่งด่วน (จัดโดย AI)",legendHub:"จุดรวมพล",mapNote:"แผนที่ตัวอย่างแบบย่อ · ไม่ตรงตามมาตราส่วน",sample:"(ตัวอย่าง)",
@@ -585,7 +734,7 @@ th:{
  leadQ:"ฉันจะเป็นหัวหน้าทีม",idType:"เอกสารประจำตัว",id_th:"บัตรประชาชนไทย",id_pp:"หนังสือเดินทาง",idNum:"เลขบัตรประชาชน / หนังสือเดินทาง",
  idLeadNote:"หัวหน้าทีมต้องให้เลขประจำตัว ในเดโมนี้เก็บเพียง 4 หลักสุดท้าย ฉบับจริงจะตรวจกับรูปบัตรภายใต้ความยินยอมตาม PDPA",
  badThaiId:"กรุณาใส่เลขบัตรประชาชน 13 หลักที่ถูกต้อง",badPassport:"กรุณาใส่เลขหนังสือเดินทางที่ถูกต้อง (ตัวอักษรหรือตัวเลข 6–9 ตัว)",leaderTag:"หัวหน้าทีม",
- aiAuto:"🤖 AI จัดลำดับอัตโนมัติ",verifyPub:"ยืนยันและเผยแพร่",batchVerify:"✓ ยืนยันทั้งหมดระดับปานกลาง/ต่ำที่ไม่มีคำเตือน ({n})",t_batch:"ยืนยันและเผยแพร่แล้ว {n} รายงาน",
+ aiAuto:"🤖 AI จัดลำดับอัตโนมัติ",aiReal:"🤖 AI จริง ({m})",aiAsking:"⏳ กำลังถาม AI จริง… (ระดับด้านบนเป็นของ AI จำลองไปก่อน)",aiSim:"⚙️ AI จำลอง (กฎคำสำคัญในหน้านี้)",aiFallback:"⚙️ เซิร์ฟเวอร์ใช้กฎคำสำคัญ (Ollama ปิดอยู่)",aiSays:"{n} · {p} คน · กลุ่มเปราะบาง {v} · ความเร่งด่วน {u}{l}",aiRaised:"⬆ AI จริงปรับระดับขึ้น",aiPlace:" · สถานที่: {x}",aiChipReal:"🟢 เชื่อมต่อ AI จริงแล้ว · {m}",aiChipFb:"🟠 เซิร์ฟเวอร์ AI เปิดอยู่ แต่ Ollama ปิด: ใช้กฎคำสำคัญ",aiChipOff:"⚪ ติดต่อเซิร์ฟเวอร์ AI ไม่ได้: ใช้ AI จำลองในหน้านี้",aiChipChk:"กำลังตรวจสอบเซิร์ฟเวอร์ AI…",aiAddr:"ที่อยู่เซิร์ฟเวอร์ AI",aiRetry:"ตรวจอีกครั้ง",aiNoteReal:"AI จริง (Ollama บนแล็ปท็อปเครื่องนี้)",aiNoteSim:"AI จำลองในเบราว์เซอร์",verifyPub:"ยืนยันและเผยแพร่",batchVerify:"✓ ยืนยันทั้งหมดระดับปานกลาง/ต่ำที่ไม่มีคำเตือน ({n})",t_batch:"ยืนยันและเผยแพร่แล้ว {n} รายงาน",
  fl_dup:"ตำแหน่งเดียวกับพื้นที่ {x} – อาจซ้ำ",fl_mismatch:"ไม่ตรงกับระดับน้ำล่าสุดของพื้นที่นี้ – โทรตรวจสอบ",fl_dangerLow:"เลือกว่ามีอันตรายถึงชีวิตแต่ข้อความไม่บ่งบอก – โทรตรวจสอบ",
  verifyClock:"⏱ จะเผยแพร่แบบยังไม่ยืนยันใน {n} นาทีหากไม่มีผู้ตรวจ",f_autoPub:"รายงานวิกฤตไม่ได้รับการตรวจใน {n} นาที – เผยแพร่แบบยังไม่ยืนยันและยกระดับแล้ว",
  critCoord:"กรณีวิกฤตผู้ประสานงานจะเป็นผู้มอบหมาย ทีมของคุณแสดงว่าว่างบนกระดานจัดส่งแล้ว",critOpen:"ไม่มีทีม 30 นาที – ทีมที่ผ่านการฝึกรับได้เลย",
@@ -679,6 +828,8 @@ function urg(s){ if(s.resolved) return 0; if(s.awaiting) return 5; let u=s.urgen
 const escalated=s=>!s.resolved&&!s.awaiting&&level(urg(s))==="Critical"&&!s.takenBy&&tnow()-s.updated>=SAFETY.escalateAfter;
 const overdueTeams=()=>[...OTHER_TEAMS,...(myTeam?[myTeam]:[])].filter(tm=>tnow()>tm.returnBy);
 function processTime(){
+  if(!Array.isArray(NOTICES)) NOTICES=[];
+  NOTICES.forEach(n=>{ if(!n.ended&&n.until!=null&&tnow()>=n.until){ n.ended={at:n.until,why:"expired"}; log("f_ntExp",{x:t("nt_"+n.kind)+" · "+ntArea(n.area)}) } });
   SITES.forEach(s=>{
     if(s.takenBy&&!s.arrived&&tnow()-s.takenAt>SAFETY.arriveWithin){
       log("f_released",{n:s.takenBy,id:s.id});
@@ -706,12 +857,12 @@ function deepClean(o){ if(typeof o==="string") return o.replace(/[<>"`]/g,""); i
 let badTries=0, lockUntil=0;
 
 /* ===================== SAVED DEMO DATA (this device only) ===================== */
-const STORE="projectv_demo_v23";
-function save(){try{localStorage.setItem(STORE,JSON.stringify({PHOTOS,ASSIGN,SUPPORT,T0,CLOCK,SITES,ZONES,FEED,REVIEW,APPS,myTeam,sosList,GREQ,DELIV,rescuedTotal,myAppId,OTHER_TEAMS,kitDone,MYREP,CODES,GUIDES}))}catch(e){}}
+const STORE="projectv_demo_v34";
+function save(){try{localStorage.setItem(STORE,JSON.stringify({NOTICES,PHOTOS,ASSIGN,SUPPORT,T0,CLOCK,SITES,ZONES,FEED,REVIEW,APPS,myTeam,sosList,GREQ,DELIV,rescuedTotal,myAppId,OTHER_TEAMS,kitDone,MYREP,CODES,GUIDES}))}catch(e){}}
 function load(){try{const d=deepClean(JSON.parse(localStorage.getItem(STORE)||"null")); if(!d) return; // stored data is cleaned too, in case it was tampered with
-  ({PHOTOS,ASSIGN,SUPPORT,T0,CLOCK,FEED,REVIEW,APPS,myTeam,sosList,GREQ,DELIV,rescuedTotal,myAppId,kitDone,MYREP,CODES}=d);
+  ({NOTICES,PHOTOS,ASSIGN,SUPPORT,T0,CLOCK,FEED,REVIEW,APPS,myTeam,sosList,GREQ,DELIV,rescuedTotal,myAppId,kitDone,MYREP,CODES}=d);
   [[SITES,d.SITES],[ZONES,d.ZONES],[OTHER_TEAMS,d.OTHER_TEAMS],[GUIDES,d.GUIDES]].forEach(([a,b])=>{if(b) a.splice(0,a.length,...b)});
-  PHOTOS=PHOTOS||[];ASSIGN=ASSIGN||[];SUPPORT=SUPPORT||[];FEED=FEED||[];REVIEW=REVIEW||[];APPS=APPS||[];sosList=sosList||[];GREQ=GREQ||[];DELIV=DELIV||[];kitDone=kitDone||[];MYREP=MYREP||[];CODES=CODES||[];rescuedTotal=rescuedTotal||0;CLOCK=CLOCK||0;T0=T0||Date.now();
+  PHOTOS=PHOTOS||[];ASSIGN=ASSIGN||[];SUPPORT=SUPPORT||[];FEED=FEED||[];REVIEW=REVIEW||[]; REVIEW.forEach(r=>{ if(r.aiWait){ delete r.aiWait; r.aiSrc=r.aiSrc||"sim" } });APPS=APPS||[];sosList=sosList||[];GREQ=GREQ||[];DELIV=DELIV||[];kitDone=kitDone||[];MYREP=MYREP||[];CODES=CODES||[];rescuedTotal=rescuedTotal||0;CLOCK=CLOCK||0;T0=T0||Date.now();
 }catch(e){}}
 function resetDemo(){try{localStorage.removeItem(STORE)}catch(e){} toast(t("t_reset")); setTimeout(()=>location.reload(),600)}
 const areaOf=s=>s.area||s.name.en.split(" – ")[0];
@@ -720,8 +871,15 @@ function mapsUrl(s){return s.lat?`https://www.google.com/maps/dir/?api=1&destina
 const needTxt=s=>s.volunteers>=s.capacity?t("noneNeeded"):t("moreNeeded",{n:s.capacity-s.volunteers});
 const myHub=()=>{const m=myTeam?.mission&&SITES.find(x=>x.id==myTeam.mission); return m?HUBS.indexOf(nearestHub(m)):0};
 const supLine=r=>`<b>${lab("supply",r.item)}</b> ×${r.qty} · ${r.scope==="hub"?t("scopeHub"):t("scopeTeam")}${r.note?`<div class="muted">${r.note}</div>`:""}<div class="muted">${t("supTeams",{x:r.teams.join(", ")})}</div>`;
-const hubMaps=h=>`<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.q)}" target="_blank" rel="noopener" style="text-decoration:none">${t("mapsBtn")}</a>`;
-const mapsBtn=s=>`<a class="btn ghost sm" href="${mapsUrl(s)}" target="_blank" rel="noopener" style="text-decoration:none">${t("mapsBtn")}</a>`;
+const hubUrl=h=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.q)}`;
+const hubMaps=(h,lbl)=>`<a class="btn sm" href="${hubUrl(h)}" target="_blank" rel="noopener" style="text-decoration:none">${lbl||t("mapsBtn")}</a>`;
+/* v30: open map links in a new tab; if this window blocks new tabs (e.g. a preview pane), show the link to copy */
+function openExt(url){ if(!/^https:\/\//.test(url)) return; let w=null; try{ w=window.open(url,"_blank") }catch(e){}
+  if(w){ try{ w.opener=null }catch(e){} return }
+  const b=$("#linkBox"); b.innerHTML=`<b>🧭 ${t("lbTitle")}</b><div class="muted" style="margin-top:4px">${t("lbText")}</div><input id="lbUrl" readonly value="${url.replace(/"/g,"%22")}" style="margin-top:8px"><div class="row" style="margin-top:8px"><button class="btn sm" onclick="copyText($('#lbUrl').value,'lbUrl')">${t("lbCopy")}</button><button class="btn ghost sm" onclick="$('#linkBox').style.display='none'">${t("lbClose")}</button></div>`;
+  b.style.display=""; const i=$("#lbUrl"); i.focus(); i.select() }
+document.addEventListener("click",e=>{ const a=e.target.closest?.('a[target="_blank"]'); if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); openExt(a.href) });
+const mapsBtn=(s,lbl)=>`<a class="btn ghost sm" href="${mapsUrl(s)}" target="_blank" rel="noopener" style="text-decoration:none">${lbl||t("mapsBtn")}</a>`;
 const whoAmI=()=>role==="affected"?"affected":(myTeam?.name||role);
 function repStatus(m){
   if(m.state==="rejected") return t("rs_rejected");
@@ -737,8 +895,9 @@ const active=()=>SITES.filter(s=>!s.resolved);
 function toast(x){const e=$("#toast");e.textContent=x;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2600)}
 const pills=(arr,group,cls="")=>arr.map(k=>`<span class="pill ${cls}">${cls?"⚠ ":""}${lab(group,k)}</span>`).join("");
 let FEED=[{tm:"09:12",k:"f_escalate",p:{id:5}},{tm:"09:05",k:"f_checkin",p:{n:"Songkhla Riders",v:"boat"}},{tm:"08:58",k:"f_full",p:{}}];
-const log=(k,p)=>FEED.unshift({tm:now(),k,p});
-let ASSIGN=[], PHOTOS=[], netOff=false, myGuide=-1;
+const SEEN_K=["f_arrived","f_asgAcc","f_asgDec","f_await","f_checkin","f_partial","f_photo","f_plus","f_sup","f_sweep","f_sweepDone","f_water","f_odSafe"];
+const log=(k,p)=>{ FEED.unshift({tm:now(),k,p}); if(SEEN_K.includes(k)&&p?.n){ const tm=[...OTHER_TEAMS,...(myTeam?[myTeam]:[])].find(x=>x.name===p.n); if(tm) tm.seen={at:tnow(),k,p:{...p}} } };
+let ASSIGN=[], PHOTOS=[], netOff=false, myGuide=-1, NOTICES=[], ntOpen=false, coordPanel=null;
 let SUPPORT=[{id:1,hub:0,item:"boatFuel",qty:20,scope:"hub",teams:["Hat Yai Boat 2"],note:"Two boats running low (sample)",status:"requested",tm:"09:20"}];
 let myTeam=null, sosList=[], pending=null, GREQ=[], cur="map", curArg, role=null, REVIEW=[], DELIV=[], rescuedTotal=0, APPS=[], myAppId=null, MYREP=[], CODES=[], rGPS=null, sweepZone=null;
 
@@ -759,36 +918,90 @@ function triage(text,w={}){
   let aiDepth="unknown";
   for(const d of TRIAGE.depth) if(hasPos(d.words)){aiDepth=d.k;break}
   const picked=TRIAGE.depthOrder.includes(w.depth)?w.depth:null, depth=picked||aiDepth;
-  score+=TRIAGE.depthW[depth]||0;
   const ri=k=>TRIAGE.depthOrder.indexOf(k), depthDiff=!!(picked&&aiDepth!=="unknown"&&Math.abs(ri(picked)-ri(aiDepth))>=TRIAGE.depthDiffAt);
-  const wet=!["dry","unknown"].includes(depth);
+  // v25 safety: if the tap and the message disagree, score and choose vehicles on the DEEPER of the two until a coordinator has called.
+  // The family's tap is still shown as the reported level.
+  const sd=depthDiff&&ri(aiDepth)>ri(picked)?aiDepth:depth;
+  score+=TRIAGE.depthW[sd]||0;
+  const wet=!["dry","unknown"].includes(sd);
   if(w.trend==="rising"&&wet) score+=TRIAGE.risingW;
   if(w.current&&wet) score+=TRIAGE.currentW;
-  if(w.where==="roof"||depth==="roof") score+=TRIAGE.roofW;
+  if(w.where==="roof"||sd==="roof") score+=TRIAGE.roofW;
   if(has(TRIAGE.urgent.words)) score+=TRIAGE.urgent.w;
   if(hasPos(TRIAGE.trapped.words)) score+=TRIAGE.trapped.w;
-  if(["roof","neck","chest"].includes(depth)&&vuln.length) score+=TRIAGE.comboBonus;
+  if(["roof","neck","chest"].includes(sd)&&vuln.length) score+=TRIAGE.comboBonus;
   score+=Math.min(TRIAGE.peoplePointsMax,Math.floor(people/3));
   return {people,vuln,needs,depth,aiDepth,depthBy:picked?"reporter":(aiDepth!=="unknown"?"ai":null),depthDiff,trend:w.trend||null,current:!!w.current,where:w.where||null,
-          access:TRIAGE.accessByDepth[depth],urgency:Math.min(99,score),
+          safeDepth:sd,access:TRIAGE.accessByDepth[sd],urgency:Math.min(99,score),
           needsDoctor:vuln.some(v=>TRIAGE.doctorFor.includes(v))};
 }
+/* ===================== [5b] REAL AI (v34) =====================
+   The page sends each new report to the Project V backend (FastAPI + Ollama,
+   qwen3.5:9b, the tested prompt + 3 code rules). The simulated rules above give
+   an instant answer; the real AI answer replaces the label when it arrives.
+   SAFETY: the real AI can only RAISE the level or the people count, never lower them.
+   If the backend can't be reached, the simulated rules are used and the coordinator sees it.
+   Server address: ?api=http://192.168.1.20:8000 in the page link (remembered), or the box
+   on the coordinator screen. Default: the same computer as the page, port 8000.            */
+const AI_LINK={url:(()=>{try{const q=new URLSearchParams(location.search).get("api"); if(q&&/^https?:\/\/[\w.:\[\]-]+\/?$/.test(q)){localStorage.setItem("pv_api",q);return q}
+    const st=localStorage.getItem("pv_api"); if(st) return st}catch(e){}
+    const h=location.hostname; return "http://"+(location.protocol==="http:"&&h?h:"localhost")+":8000"})(),
+  state:"checking", model:""};
+const AINEED={evacuation:{en:"Evacuation",th:"อพยพ"},medical:{en:"Medical",th:"การแพทย์"},food_water:{en:"Food & water",th:"อาหารและน้ำ"},
+  shelter:{en:"Shelter",th:"ที่พัก"},missing_person:{en:"Missing person",th:"คนหาย"},other:{en:"Other / question",th:"อื่น ๆ / คำถาม"}};
+const AI_FLOOR={critical:TRIAGE.levels.Critical,high:TRIAGE.levels.High,medium:TRIAGE.levels.Medium,low:0};
+const AI_NEED_ADDS={food_water:["food","water"],medical:["medicine"],shelter:["tent"]};
+function aiFetch(path,opt={},ms=4000){ const c=new AbortController(), tm=setTimeout(()=>c.abort(),ms);
+  return fetch(AI_LINK.url.replace(/\/+$/,"")+path,{...opt,signal:c.signal}).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json() }).finally(()=>clearTimeout(tm)) }
+function aiCheck(){ const before=AI_LINK.state+AI_LINK.model;
+  return aiFetch("/health").then(h=>{ AI_LINK.state=h&&h.ai==="ready"?"real":"fallback"; AI_LINK.model=String(h&&h.model||"").slice(0,40) })
+    .catch(()=>{ AI_LINK.state="off" })
+    .finally(()=>{ if(before!==AI_LINK.state+AI_LINK.model){ chrome(); if(role==="coordinator"&&cur==="coord"&&!document.activeElement?.matches?.("input,textarea,select")) render("coord") } }) }
+function aiAsk(item,phone){ if(AI_LINK.state==="off") return; item.aiWait=true;
+  aiFetch("/reports",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:item.text,channel:"app",reporter_phone:phone||null,life_danger:!!item.danger,
+      gps_lat:Number.isFinite(item.gps?.lat)?item.gps.lat:null,gps_lon:Number.isFinite(item.gps?.lng)?item.gps.lng:null})},120000)
+   .then(res=>aiApply(item.uid,res)).catch(()=>{ aiApply(item.uid,null); aiCheck() }) }
+function aiApply(uid,res){
+  const r=REVIEW.find(x=>x.uid===uid), m=MYREP.find(x=>x.uid===uid), site=m&&m.siteId&&SITES.find(x=>x.id===m.siteId), tg=r||site;
+  if(r) delete r.aiWait;
+  if(tg){ const a=res&&res.ai;
+    if(!a) tg.aiSrc="sim";
+    else{ const real=!!a.source&&a.source!=="fallback";
+      tg.aiSrc=real?"real":"fallback";
+      tg.aiRes={need:AINEED[a.need]?a.need:"other",people:Number.isInteger(a.people)?a.people:null,vulnerable:a.vulnerable==="yes"?"yes":"no",
+        urgency:["low","medium","high"].includes(a.urgency)?a.urgency:"low",level:a.level,place:String(a.location_en||a.location||"").slice(0,80),model:String(a.source).slice(0,40),id:res.report_id};
+      if(real){ const fl=AI_FLOOR[a.level]||0; if(fl>(tg.urgency||0)){ tg.urgency=Math.min(99,fl); tg.aiRaised=true }
+        if(tg.aiRes.people>(tg.people||0)) tg.people=tg.aiRes.people;
+        tg.needs=tg.needs||[]; (AI_NEED_ADDS[a.need]||[]).forEach(k=>{ if(!tg.needs.includes(k)) tg.needs.push(k) }) } } }
+  save(); if(role==="coordinator"&&cur==="coord"&&!document.activeElement?.matches?.("input,textarea,select")) render("coord") }
+function aiLine(r){
+  if(r.aiWait) return `<div class="muted" style="font-size:12.5px">${t("aiAsking")}</div>`;
+  if(r.aiSrc==="real"&&r.aiRes){ const a=r.aiRes;
+    return `<div style="font-size:12.5px;margin-top:2px"><b>${t("aiReal",{m:escH(a.model)})}</b>: ${t("aiSays",{n:L(AINEED[a.need]),p:a.people??"?",v:a.vulnerable==="yes"?"✓":"✗",u:a.urgency,l:a.place?t("aiPlace",{x:escH(a.place)}):""})}${r.aiRaised?` <span class="flag warn">${t("aiRaised")}</span>`:""}</div>` }
+  return `<div class="muted" style="font-size:12.5px">${t(r.aiSrc==="fallback"?"aiFallback":"aiSim")}</div>` }
+function aiChip(){ const k={real:"aiChipReal",fallback:"aiChipFb",off:"aiChipOff",checking:"aiChipChk"}[AI_LINK.state];
+  return `<details class="card aichip" style="padding:8px 12px;font-size:13.5px"><summary style="cursor:pointer">${t(k,{m:escH(AI_LINK.model)})}</summary>
+    <div class="row" style="margin-top:8px;font-size:13px"><span>${t("aiAddr")}</span><input id="aiUrl" value="${escH(AI_LINK.url)}" style="flex:1;min-width:0"><button class="btn sm" onclick="aiSetUrl()">${t("aiRetry")}</button></div></details>` }
+function aiSetUrl(){ const v=($("#aiUrl")?.value||"").trim(); if(/^https?:\/\/[\w.:\[\]-]+\/?$/.test(v)){ AI_LINK.url=v; try{localStorage.setItem("pv_api",v)}catch(e){} }
+  AI_LINK.state="checking"; document.activeElement?.blur?.(); render("coord"); aiCheck() }
 function suppliesToNeeds(text){const s=(text||"").toLowerCase();return Object.entries(TRIAGE.needs).filter(([k,ws])=>ws.some(w=>s.includes(w))||s.includes(LABELS.need[k].en)).map(([k])=>k)}
 
 /* ===================== [7] SCREENS ===================== */
-function mapSVG(){
+function mapSVG(){ const fam=role==="affected";
   const water=`<path d="M0 140 C80 120 120 180 200 170 S320 120 420 150 L420 175 C330 150 260 200 190 195 S70 150 0 165Z" fill="#bcd7ee"/>
    <path d="M60 0 C70 60 40 120 70 200 S120 300 110 320 L95 320 C100 290 60 220 55 200 S50 60 45 0Z" fill="#bcd7ee"/>`;
-  const sites=active().map(s=>exact()?`<g class="site" onclick="openSite(${s.id})"><circle cx="${s.x}" cy="${s.y}" r="${11+Math.min(10,s.people/4)}" fill="${colour(urg(s))}" stroke="#fff" stroke-width="2.5"/>
+  const sites=fam?[...new Map(active().map(s=>[areaOf(s),s])).values()].map(s=>`<circle cx="${s.x+((s.id*7)%15)-7}" cy="${s.y+((s.id*11)%15)-7}" r="30" fill="#2e86c1" opacity=".25"/>`).join(""):active().map(s=>exact()?`<g class="site" onclick="openSite(${s.id})"><circle cx="${s.x}" cy="${s.y}" r="${11+Math.min(10,s.people/4)}" fill="${colour(urg(s))}" stroke="#fff" stroke-width="2.5"/>
     <text x="${s.x}" y="${s.y+4}" text-anchor="middle" font-size="12" fill="#fff" font-weight="800">${s.id}</text></g>`
     :`<g class="site" onclick="openSite(${s.id})"><circle cx="${s.x+((s.id*7)%15)-7}" cy="${s.y+((s.id*11)%15)-7}" r="30" fill="${colour(urg(s))}" opacity=".35"/></g>`).join("");
-  const hubs=HUBS.map((h,i)=>`<g class="site" onclick="openHub(${i})"><rect x="${h.x-13}" y="${h.y-13}" width="26" height="26" rx="5" fill="#1f4e79" stroke="#fff" stroke-width="2"/><text x="${h.x}" y="${h.y+4}" text-anchor="middle" font-size="13" fill="#fff" font-weight="800">${"AB"[i]}</text></g>`).join("");
-  const zones=ZONES.map(z=>`<g><circle cx="${z.x}" cy="${z.y}" r="${z.r}" fill="${z.checked?"#dff0e5":"#d5dae0"}" stroke="#6b7785" stroke-width="2" stroke-dasharray="5 4"/>
+  const hubs=HUBS.map((h,i)=>`<g class="site" onclick="${fam?`openExt(hubUrl(HUBS[${i}]))`:`openHub(${i})`}"><rect x="${h.x-13}" y="${h.y-13}" width="26" height="26" rx="5" fill="#1f4e79" stroke="#fff" stroke-width="2"/><text x="${h.x}" y="${h.y+4}" text-anchor="middle" font-size="13" fill="#fff" font-weight="800">${"AB"[i]}</text></g>`).join("");
+  const zones=fam?"":ZONES.map(z=>`<g><circle cx="${z.x}" cy="${z.y}" r="${z.r}" fill="${z.checked?"#dff0e5":"#d5dae0"}" stroke="#6b7785" stroke-width="2" stroke-dasharray="5 4"/>
     <text x="${z.x}" y="${z.y+6}" text-anchor="middle" font-size="18" fill="#4a5561" font-weight="800">${z.checked?"✓":"?"}</text></g>`).join("");
   return `<svg viewBox="0 0 420 320"><rect width="420" height="320" fill="#eef1ec"/>${water}${zones}<text x="12" y="312" font-size="10" fill="#6b7785">${t("mapNote")}</text>${hubs}${sites}</svg>`;
 }
 function flags(s){
   let f="";
+  if(s.noEntry) f+=`<span class="flag stop">⛔ ${t("neFlag",{b:s.noEntry.by,t:s.noEntry.tm})}${s.noEntry.why?" – "+s.noEntry.why:""}</span>`;
   if(s.awaiting) f+=`<span class="flag info">${t("awaitFlag")}</span>`;
   if((s.reopened||0)>=2) f+=`<span class="flag">${t("reopenedFlag",{n:s.reopened})}</span>`;
   if(escalated(s)) f+=`<span class="flag">${t("escalated",{n:tnow()-s.updated})}</span>`;
@@ -804,11 +1017,11 @@ const pendingFor=name=>ASSIGN.find(a=>a.team===name&&a.status==="pending");
 const isFree=tm=>!tm.mission&&!tm.sweep&&!pendingFor(tm.name);
 const teamsFree=()=>teamsAll().filter(isFree);
 const pendingAt=(kind,id)=>ASSIGN.filter(a=>a.status==="pending"&&a.kind===kind&&String(a.target)===String(id));
-function assignUI(kind,id){ const wait=pendingAt(kind,id).map(a=>`<div class="flag warn">${t("asgWaitSite",{n:a.team})} <button class="btn ghost sm" style="margin-left:6px;padding:2px 8px" onclick="cancelAssign(${a.id})">${t("cancelAsg")}</button></div>`).join("");
+function assignUI(kind,id){ if(kind==="site"&&SITES.find(x=>x.id==id)?.noEntry) return `<div class="flag stop">${t("neAssign")}</div>`; const wait=pendingAt(kind,id).map(a=>`<div class="flag warn">${t("asgWaitSite",{n:a.team})} <button class="btn ghost sm" style="margin-left:6px;padding:2px 8px" onclick="cancelAssign(${a.id})">${t("cancelAsg")}</button></div>`).join("");
   const all=teamsFree(); if(!all.length) return wait+`<div class="flag info">${t("noFree")}</div>`;
   const s=kind==="site"&&SITES.find(x=>x.id==id), free=s?all.filter(tm=>s.access.includes(tm.vehicle||"truck")&&(!s.danger||tm.trained)):all;
   if(!free.length) return wait+`<div class="flag warn">${t("noFit",{n:all.length})}</div>`;
-  const opts=free.map(tm=>`<option value="${tm.name}">${tm.name} · ${tm.size} · ${lab("veh",tm.vehicle||"truck")}${tm.trained?" · 🌊":""}${tm.doctor?" · 🩺":""}</option>`).join("");
+  const opts=free.map(tm=>`<option value="${tm.name}">${tm.name} · ${tm.size} · ${lab("veh",tm.vehicle||"truck")}${tm.trained?" · 🌊":""}${tm.doctor?" · 🩺":""}${tm.group?" · "+grpShort(tm.group):""}</option>`).join("");
   return wait+`<div class="row" style="margin-top:6px"><select id="asg_${kind}_${id}" style="flex:1;min-width:0">${opts}</select><button class="btn sm" onclick="assignTeam('${kind}','${id}')">${t("assignBtn")}</button></div>`;}
 function zonesHTML(){
   return `<h2>${t("zonesTitle")}</h2>`+ZONES.map(z=>`<div class="card zone"><div class="row between"><h3>◌ ${L(z.name)}</h3>${z.checked?`<span class="pill st-enough">${t("zoneChecked",{n:z.checked})}</span>`:""}</div>
@@ -819,7 +1032,19 @@ function zonesHTML(){
     ${role==="coordinator"&&!z.team&&!z.checked?assignUI("zone",z.id):""}</div>`).join("");
 }
 const V={
+famMap(){
+  const last=MYREP.filter(m=>m.by===whoAmI()&&m.state!=="rejected").at(-1), ls=last&&last.siteId&&SITES.find(x=>x.id===last.siteId);
+  const areas=[...new Set(active().map(s=>t("area",{x:L(s.name).split(" – ")[0]})))];
+  return `<h2>${t("famMapTitle")}</h2>
+   <div class="card" style="border:2px solid var(--brand)">${last?`<h3>${t("famMyRep")}</h3><div class="muted">${last.tm}</div><div style="margin-top:4px"><b>${repStatus(last)}</b></div>${ls&&ls.awaiting?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="confirmHelp(${ls.id},true,'r')">${t("yesHelp")}</button><button class="btn line sm" onclick="confirmHelp(${ls.id},false,'r')">${t("noHelp")}</button></div>`:""}`
+     :`<div>${t("famNoRep")}</div><div class="row" style="margin-top:8px"><button class="btn" onclick="go('report')">${t("famRepBtn")}</button><button class="btn red" onclick="go('sos')">SOS</button></div>`}</div>
+   <div class="card"><h3>${t("famStayT")}</h3><div>${t("famStay")}</div></div>
+   <div class="card">${mapSVG()}<div class="legend" style="margin-top:8px"><span><i class="dot" style="background:#2e86c1;opacity:.5"></i>${t("famHelpLegend")}</span><span>■ ${t("legendHub")}</span></div><div class="muted" style="font-size:12.5px;margin-top:4px">${t("mapTapHub")}</div></div>
+   <h2>${t("famHubsT")}</h2>${HUBS.map(h=>`<div class="card"><h3>■ ${L(h.name)} ${t("sample")}</h3><div class="muted">${L(h.info)}</div><div class="row" style="margin-top:8px">${hubMaps(h)}</div></div>`).join("")}
+   <h2>${t("famAreasT")}</h2><div class="card">${areas.length?areas.map(a=>`<span class="pill">${a}</span>`).join(""):`<span class="muted">${t("famNoAreas")}</span>`}<div class="muted" style="margin-top:8px">${t("famPrivacy")}</div></div>`;
+},
 map(){
+  if(role==="affected") return V.famMap();
   const done=SITES.filter(s=>s.resolved);
   const list=active().sort((a,b)=>urg(b)-urg(a)).map(s=>{const st=status(s);return `
    <div class="card" onclick="openSite(${s.id})" style="cursor:pointer">
@@ -833,11 +1058,13 @@ map(){
    <h2>${t("priority")}</h2>${list}${zonesHTML()}`;
 },
 site(id){
+  if(role==="affected") return V.famMap();
   const s=SITES.find(x=>x.id==id), st=status(s), hub=nearestHub(s);
   return `<button class="btn ghost sm" onclick="navBack()">${t("back")}</button>
   <div class="card" style="margin-top:10px"><div class="row between"><h3>${siteName(s)}</h3><span class="pill lvl ${level(urg(s))}">${lab("level",level(urg(s)))} · ${urg(s)}</span></div>
   <div class="muted">${ago(s.updated)}</div>${flags(s)}
   <div class="kv" style="margin-top:8px">
+   ${exact()&&s.place?`<div>📍 ${t("placeSiteLbl")}</div><div>${s.place.replace(/</g,"&lt;")}</div>`:""}
    <div>${t("people")}</div><div>${s.people}</div>
    <div>${t("vulnerable")}</div><div>${!exact()?t("lockedDetails"):s.vuln.length?s.vuln.map(v=>lab("vuln",v)).join(", "):t("noneReported")}</div>
    <div>${t("waterLevel")}</div><div>${waterRow(s)}</div>
@@ -848,6 +1075,11 @@ site(id){
    <div>${t("nearestHub")}</div><div><a href="#" onclick="openHub(${HUBS.indexOf(hub)});return false">${L(hub.name)} ›</a></div>${s.lat&&exact()?`<div>${t("gpsRow")}</div><div>${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</div>`:""}</div>
   <div class="bar"><i style="width:${Math.min(100,s.volunteers/s.capacity*100)}%"></i></div>
   ${myTeam&&role==="volunteer"&&!s.resolved&&!vehOk(s,myTeam.vehicle)?`<div class="flag warn" style="margin-top:10px">${t("w_cant",{v:lab("veh",myTeam.vehicle),d:lab("depth",s.depth),x:s.access.map(v=>lab("veh",v)).join(", ")})}</div>`:""}
+  ${role==="coordinator"&&!s.resolved?`<div class="card" style="margin:12px 0 0;background:#f7f8fa"><b>${t("offTools")}</b>
+    ${s.noEntry?`<div class="row" style="margin-top:6px"><button class="btn ghost sm" onclick="liftNoEntry(${s.id})">${t("neLift")}</button></div>`
+     :`<div class="grid2" style="margin-top:4px"><div><label>${t("neBy")}</label><input id="neby_${s.id}" maxlength="60" placeholder="${t("neByPh")}"></div><div><label>${t("neWhy")}</label><input id="newhy_${s.id}" maxlength="80" placeholder="${t("neWhyPh")}"></div></div>
+      <button class="btn sm" style="margin-top:6px;background:#111" onclick="setNoEntry(${s.id})">⛔ ${t("neSet")}</button>`}
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="copyText(caseSummary(SITES.find(x=>x.id===${s.id})),'cs_${s.id}')">📋 ${t("csBtn")}</button></div><textarea id="cs_${s.id}" readonly rows="8" style="display:none;margin-top:6px"></textarea></div>`:""}
   ${role==="coordinator"&&!s.resolved&&!s.awaiting?`<div style="margin-top:12px"><b>${t("assignHere")}</b>${assignUI("site",s.id)}<div class="muted" style="margin-top:4px">${t("coordNoTeam")}</div></div>`:""}
   ${exact()&&role==="volunteer"&&!s.resolved&&!s.awaiting&&level(urg(s))==="Critical"?`<div class="flag ${selfOk(s)?"":"info"}" style="margin-top:10px">${selfOk(s)?t("critOpen"):t("critCoord")}</div>`:""}
   <div class="row" style="margin-top:12px">${!exact()||role==="coordinator"||s.resolved||s.awaiting||!selfOk(s)?"":`<button class="btn" ${st==="full"?"disabled":""} onclick="takeMission(${s.id})">${st==="full"?t("siteFull"):(s.takenBy&&s.takenBy!==myTeam?.name?t("joinSupport"):t("takeMission"))}</button>`}
@@ -857,23 +1089,30 @@ report(){
   const r=pending;
   const simple=role==="affected";
   const callRow=`<div class="row" style="margin-top:6px">${EMERGENCY.map(e=>`<a class="btn red sm" href="tel:${e.n}" style="text-decoration:none">📞 ${e.n} ${L(e.l)}</a>`).join("")}</div>`;
-  return `<h2>${t("reportTitle")}</h2><div class="card">
+  const last=role!=="coordinator"&&MYREP.filter(m=>m.by===whoAmI()&&m.state!=="rejected").at(-1);
+  const gotIt=last&&Date.now()-last.uid<15*60000?`<div class="card" style="border:2px solid var(--ok);background:#eefaf2"><b>✅ ${t("gotIt",{t:last.tm})}</b><div style="margin-top:4px"><b>${repStatus(last)}</b></div><div class="muted" style="margin-top:4px">${t("gotItNext")}</div></div>`:"";
+  return `<h2>${t("reportTitle")}</h2>${gotIt}${!online()&&role!=="coordinator"?`<div class="card" style="border:2px solid var(--high);background:#fff6ea"><b>📵 ${t("offTitle")}</b><div class="muted" style="margin-top:4px">${t("offRep")}</div></div>`:""}<div class="card">
    ${role!=="coordinator"?`<label class="danger-box"><input type="checkbox" id="rdanger" onchange="$('#dangerCall').style.display=this.checked?'':'none'"> <b>${t("lifeDanger")}</b></label>
     <div id="dangerCall" style="display:none;margin-top:6px"><b style="color:#8e2a20">${t("dangerCallNow")}</b>${callRow}</div>`:""}
-   <div class="muted" style="margin-top:8px">${t("reportHint")}</div>
-   ${simple?`<label>${t("forWhom")}</label><select id="rwho"><option value="me">${t("forMe")}</option><option value="other">${t("forOther")}</option></select>
+   ${simple?`<div class="sec"><i>1</i>${t("secWhat")}</div>`:""}<div class="muted" style="margin-top:8px">${t("reportHint")}</div>
+   ${simple?`<label>${t("forWhom")}</label><select id="rwho" onchange="famWho()"><option value="me">${t("forMe")}</option><option value="other">${t("forOther")}</option></select>
    <label>${t("quickTitle")}</label><div>${LABELS.quick.map((q,i)=>`<button class="btn ghost sm" style="margin:3px 4px 3px 0" onclick="addQuick(${i})">${L(q)}</button>`).join("")}</div>`:""}
    <label>${t("message")}</label><textarea id="rtext" rows="4" maxlength="1000" placeholder="${t("reportPh")}"></textarea>
-   <label>${t("location")}</label>
+   ${simple?`<div class="sec"><i>2</i><span id="whereLbl">${t("whereLbl")}</span></div>`:`<label id="whereLbl">${t("location")}</label>`}
    <div class="row" style="margin-bottom:6px"><button class="btn ${simple?"":"ghost "}sm" onclick="useGPS()">${t("gpsBtn")}</button><span class="muted" id="gpsTxt">${rGPS?t("gpsGot",{x:rGPS.lat.toFixed(5)+", "+rGPS.lng.toFixed(5)+" (±"+rGPS.acc+" m)"}):(simple?t("gpsTip"):"")}</span></div>
-   <select id="rloc"><option value="" ${sweepZone?"":"selected"}>${t("locPick")}</option>${SITES.filter(s=>!s.resolved).map(s=>`<option value="${s.id}">${siteName(s)}</option>`).join("")}<option value="new">${t("newLoc")}</option>${ZONES.filter(z=>!z.checked).map(z=>`<option value="${z.id}" ${sweepZone===z.id?"selected":""}>${t("sweepZoneOpt",{x:L(z.name)})}</option>`).join("")}</select>
-   ${waterForm()}
-   ${simple?`<label>${t("contact")}</label><input id="rphone" type="tel" placeholder="${t("contactPh")}">`:""}
+   ${simple?`<div id="otherWarn" class="flag warn" style="display:none">${t("gpsOtherTip")}</div>
+    <label style="margin-top:6px">${t("areaLbl")}</label><input id="rarea" maxlength="60" autocomplete="off" placeholder="${t("areaPh")}" oninput="placeHints()"><div id="rareaHints"></div>
+    <label>${t("detLbl")}</label><input id="rwhere" maxlength="300" placeholder="${t("detPh")}" oninput="pinCheck()"><div id="pinTxt" class="muted" style="font-size:12.5px"></div>
+    <div class="muted" style="font-size:12.5px;margin-top:4px">${t("whereHint2")}</div>`:`<select id="rloc"><option value="" ${sweepZone?"":"selected"}>${t("locPick")}</option>${SITES.filter(s=>!s.resolved).map(s=>`<option value="${s.id}">${siteName(s)}</option>`).join("")}<option value="new">${t("newLoc")}</option>${ZONES.filter(z=>!z.checked).map(z=>`<option value="${z.id}" ${sweepZone===z.id?"selected":""}>${t("sweepZoneOpt",{x:L(z.name)})}</option>`).join("")}</select>`}
+   ${simple?`<div class="sec"><i>3</i>${t("secWater")}</div>`:""}${waterForm()}
+   ${simple?`<div class="sec"><i>4</i>${t("secPhone")}</div><label>${t("contact")}</label><input id="rphone" type="tel" placeholder="${t("contactPh")}">`:""}
    ${role==="coordinator"?`<label>${t("srcLbl")}</label><select id="rsrc">${SRCS.map(k=>`<option value="${k}">${t("src_"+k)}</option>`).join("")}</select>
     <div class="grid2"><div><label>${t("srcName")}</label><input id="rsrcname" maxlength="60" placeholder="${t("srcNamePh")}"></div><div><label>${t("srcPhone")}</label><input id="rsrcph" type="tel"></div></div>`:""}
    ${role==="coordinator"?`<div class="row" style="margin-top:10px"><button class="btn" onclick="runTriage()">${t("analyse")}</button><button class="btn ghost sm" onclick="useExample()">${t("useExample2")}</button></div>`
-    :`<div class="row" style="margin-top:12px"><button class="btn" onclick="sendReport()">${t("sendCoord")}</button><button class="btn ghost sm" onclick="useExample()">${t("useExample2")}</button></div>
-      <div class="muted" style="margin-top:6px;font-size:12px">${t("rawNote")}</div>`}</div>
+    :`<div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="useExample()">${t("useExample2")}</button>${simple?`<button class="btn ghost sm" onclick="copyReport()">📋 ${t("copyBtn")}</button>`:""}</div>
+      ${simple?`<textarea id="copyBox" readonly rows="6" style="display:none;margin-top:6px"></textarea>`:""}
+      <div class="muted" style="margin-top:6px;font-size:12px">${t("rawNote")}</div>
+      <div class="sticky-send"><button class="btn wide" id="sendBtn" onclick="sendReport()">📨 ${t("sendCoord")}</button></div>`}</div>
    ${r&&role==="coordinator"?`<div class="card"><div class="row between"><h3>${t("aiResult")}</h3><span class="pill lvl ${level(r.urgency)}">${lab("level",level(r.urgency))} · ${r.urgency}</span></div>
     <div class="kv"><div>${t("people")}</div><div>~${r.people}</div>
      <div>${t("vulnerable")}</div><div>${r.vuln.map(v=>lab("vuln",v)).join(", ")||t("noneDetected")}</div>
@@ -882,7 +1121,7 @@ report(){
      <div>${t("accessBy")}</div><div>${r.access.map(v=>lab("veh",v)).join(", ")}</div>
      <div>${t("doctorNeeded")}</div><div>${r.needsDoctor?t("docYes"):t("docNo")}</div></div>
     <div class="muted" style="margin-top:8px">${t("hitl")}<br>${t("neg_note")}</div>
-    <div class="row" style="margin-top:8px" data-x="1"><button class="btn" onclick="confirmReport()">${role==="coordinator"?t("confirm"):t("sendReview")}</button><button class="btn ghost sm" onclick="pending=null;render('report')">${t("discard")}</button></div></div>`:""}${MYREP.some(m=>m.by===whoAmI())?`<h2>${t("myReports")}</h2>${MYREP.filter(m=>m.by===whoAmI()).reverse().map(m=>`<div class="card"><div style="font-size:13px">"${m.text.replace(/</g,"&lt;").slice(0,90)}${m.text.length>90?"…":""}"</div><div class="muted">${m.tm}</div><div style="margin-top:4px"><b>${repStatus(m)}</b></div>${(s=>s&&s.awaiting&&m.state!=="rejected"?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="confirmHelp(${s.id},true,'r')">${t("yesHelp")}</button><button class="btn red sm" onclick="confirmHelp(${s.id},false,'r')">${t("noHelp")}</button></div>`:"")(m.siteId&&SITES.find(x=>x.id===m.siteId))}</div>`).join("")}`:""}`;
+    <div class="row" style="margin-top:8px" data-x="1"><button class="btn" onclick="confirmReport()">${role==="coordinator"?t("confirm"):t("sendReview")}</button><button class="btn ghost sm" onclick="pending=null;render('report')">${t("discard")}</button></div></div>`:""}${MYREP.some(m=>m.by===whoAmI())?`<h2>${t("myReports")}</h2>${MYREP.filter(m=>m.by===whoAmI()).reverse().map(m=>`<div class="card"><div style="font-size:13px">"${m.text.replace(/</g,"&lt;").slice(0,90)}${m.text.length>90?"…":""}"</div><div class="muted">${m.tm}</div><div style="margin-top:4px"><b>${repStatus(m)}</b></div>${(s=>s&&s.awaiting&&m.state!=="rejected"?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="confirmHelp(${s.id},true,'r')">${t("yesHelp")}</button><button class="btn line sm" onclick="confirmHelp(${s.id},false,'r')">${t("noHelp")}</button></div>`:"")(m.siteId&&SITES.find(x=>x.id===m.siteId))}</div>`).join("")}`:""}`;
 },
 team(){
   if(role==="applicant") return V.apply();
@@ -894,9 +1133,11 @@ team(){
    <label class="check"><input type="checkbox" id="ttrain"> ${t("trained")}</label>
    <label>${t("returnBy")}</label><select id="tret">${[2,4,6,8].map(h=>`<option value="${h}" ${h===4?"selected":""}>${t("hours",{n:h})}</option>`).join("")}</select>
    <label>${t("supplies")}</label><input id="tsup" placeholder="${t("suppliesPh")}">
+   <label>${t("grpLbl")}</label><select id="tgroup">${Object.keys(LABELS.grp).map(k=>`<option value="${k}" ${k==="indep"?"selected":""}>${lab("grp",k)}</option>`).join("")}</select>
    <label class="check"><input type="checkbox" id="tlj"> ${t("lifeJ")}</label>
    <label>${t("teamPhone2")}</label><input id="tphone" type="tel" placeholder="${t("contactPh")}">
-   <button class="btn wide" style="margin-top:12px" onclick="checkIn()">${t("checkinBtn")}</button></div>${kit()}`;
+   <label>${t("teamPhoneB")}</label><input id="tphone2" type="tel" placeholder="${t("contactPh")}">
+   <button class="btn wide" style="margin-top:12px" onclick="checkIn()">${t("checkinBtn")}</button></div>`.replace(/^(<h2>[^]*?<\/h2>)/,"$1"+kit());
   const recs=recommend(myTeam), m=myTeam.mission&&SITES.find(s=>s.id==myTeam.mission);
   const myAsg=ASSIGN.filter(a=>a.team===myTeam.name&&a.status==="pending");
   return `<h2>${myTeam.name}</h2>${myAsg.map(a=>`<div class="card" style="border:2px solid #e67e22;background:#fff6ea"><h3>${t("myAsgTitle")}</h3>
@@ -904,20 +1145,21 @@ team(){
     <div class="row" style="margin-top:8px"><button class="btn sm" onclick="answerAssign(${a.id},true)">${t("acceptAsg")}</button><button class="btn ghost sm" onclick="answerAssign(${a.id},false)">${t("declineAsg")}</button>
     ${a.kind==="site"?`<button class="btn ghost sm" onclick="openSite(${a.target})">${t("details")}</button>`:""}</div></div>`).join("")}<div class="card"><div class="muted">${t("teamLine",{s:myTeam.size,v:lab("veh",myTeam.vehicle)})}${myTeam.doctor?" · "+t("medic"):""}</div>
    <div class="muted" style="margin-top:4px">${t("returnLine",{t:clockAt(myTeam.returnBy)})}</div>
-   ${m?`<div style="margin-top:6px"><b>${t("onMission",{x:siteName(m)})}</b></div><div class="muted">💧 ${lab("depth",m.depth)}${m.trend&&m.trend!=="unknown"?" · "+lab("trend",m.trend):""}${m.depthAt!=null?" · "+ago(m.depthAt):""}</div><div class="row" style="margin-top:6px">${mapsBtn(m)}</div>
+   ${m?`<div style="margin-top:6px"><b>${t("onMission",{x:siteName(m)})}</b></div>${(st=>`<div class="steps">${[t("stepGo"),t("stepArrive"),t("stepReport")].map((x,i)=>`<span class="${i<st?"ok":i===st?"on":""}">${i<st?"✓ ":""}${x}</span>`).join("")}</div>`)(m.takenBy===myTeam.name&&!m.arrived?0:1)}<div class="muted">💧 ${lab("depth",m.depth)}${m.trend&&m.trend!=="unknown"?" · "+lab("trend",m.trend):""}${m.depthAt!=null?" · "+ago(m.depthAt):""}</div><div class="row" style="margin-top:6px">${mapsBtn(m)}</div>
     <div style="margin-top:8px"><label>${t("w_update")}</label><div class="row"><select id="wnow" style="flex:1;min-width:0">${TRIAGE.depthOrder.map(k=>`<option value="${k}" ${m.depth===k?"selected":""}>${lab("depth",k)}</option>`).join("")}</select>
      <select id="wtrend" style="flex:1;min-width:0">${["rising","same","falling"].map(k=>`<option value="${k}" ${m.trend===k?"selected":""}>${lab("trend",k)}</option>`).join("")}</select><button class="btn sm" onclick="updateWater()">${t("w_save")}</button></div>
      ${!vehOk(m,myTeam.vehicle)?`<div class="flag warn">${t("w_cantNow",{v:lab("veh",myTeam.vehicle)})}</div>`:""}</div>`:""}
    ${GREQ.filter(r=>r.team===myTeam.name&&r.status==="accepted"&&!r.rated).map(r=>`<div class="flag info">${t("guideCard",{g:GUIDES[r.g].name})} · ${t("guideOk",{h:L((m?nearestHub(m):HUBS[0]).name)})}</div>`).join("")}</div>
   ${tnow()>myTeam.returnBy?`<div class="card" style="border:2px solid #c0392b;background:#fdecea"><b style="color:#8e2a20">${t("overdue",{t:clockAt(myTeam.returnBy)})}</b>
-    <div class="row" style="margin-top:8px"><button class="btn red sm" onclick="extendReturn()">${t("imSafe")}</button></div></div>`:""}
+    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="extendReturn()">${t("imSafe")}</button></div></div>`:""}
   ${m&&m.takenBy===myTeam.name&&!m.arrived?`<div class="card" style="border:2px solid #e67e22"><div class="muted"><b>${t("arriveBy",{t:clockAt(m.takenAt+SAFETY.arriveWithin)})}</b></div>
     <button class="btn wide" style="margin-top:8px" onclick="confirmArrival()">${t("arrivedBtn")}</button></div>`:""}
   ${myTeam.sweep?(z=>`<div class="card zone"><h3>◌ ${t("sweepTitle",{x:L(z.name)})}</h3><div class="muted">${t("zoneAtRisk",{n:z.atRisk})}</div>
     <div class="row" style="margin-top:8px"><button class="btn sm" onclick="sweepDone(false)">${t("sweepClear")}</button><button class="btn red sm" onclick="sweepDone(true)">${t("sweepFound")}</button></div></div>`)(ZONES.find(z=>z.id===myTeam.sweep)):""}
   ${m&&myTeam.noGuide!==m.id&&!GREQ.some(r=>r.team===myTeam.name&&!r.rated)?`<div class="card" style="background:#eef6ff"><div>${t("sugGuide")}</div>
     <div class="row" style="margin-top:8px"><button class="btn sm" onclick="go('guides')">${t("sugGuideBtn")}</button><button class="btn ghost sm" onclick="myTeam.noGuide=${m.id};render('team')">${t("sugNo")}</button></div></div>`:""}
-  ${m?`<div class="card" style="border:2px solid var(--brand)"><h3>✅ ${t("completeTitle")}</h3>
+  ${m&&m.takenBy===myTeam.name&&!m.arrived?`<div class="muted" style="margin:-2px 4px 10px">${t("reportAfterArrive")}</div>`:""}
+  ${m&&!(m.takenBy===myTeam.name&&!m.arrived)?`<div class="card" style="border:2px solid var(--brand)"><h3>✅ ${t("completeTitle")}</h3>
     <div class="grid2"><div><label>${t("rescued")}</label><input id="cres" type="number" min="0" value="0"></div>
     <div><label>${t("handover")}</label><select id="chub">${HUBS.map((h,i)=>`<option value="${i}">${L(h.name).split(" – ")[0]}</option>`).join("")}</select></div></div>
     <label>${t("delivered")}</label>${m.needs.map(n=>`<label class="check"><input type="checkbox" class="cdel" value="${n}"> ${lab("need",n)}</label>`).join("")}
@@ -925,14 +1167,14 @@ team(){
     <label>${t("photoLbl")}</label><input id="cphoto" type="file" accept="image/*" capture="environment"><div class="muted" style="font-size:12px">${t("photoHint")}</div>
     <button class="btn wide" style="margin-top:10px" onclick="completeMission()">${t("completeBtn")}</button></div>`:""}
   ${photosTeam()}
-  <h2>${t("recommended")}</h2>
+  ${m?`<details class="card"><summary>${t("otherSites",{n:recs.length})}</summary>`:`<h2>${t("recommended")}</h2>`}
   ${recs.length?recs.map(({s,why})=>`<div class="card"><div class="row between"><h3>${siteName(s)}</h3><span class="pill lvl ${level(urg(s))}">${lab("level",level(urg(s)))}</span></div>
    <div class="muted">${why.join(" · ")}</div><div>${pills(s.needs,"need")}</div>
    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="takeMission(${s.id})">${t("accept")}</button><button class="btn ghost sm" onclick="openSite(${s.id})">${t("details")}</button>${mapsBtn(s)}</div></div>`).join("")
-   :`<div class="card muted">${t("noRecs")}</div>`}
+   :`<div class="card muted">${t("noRecs")}</div>`}${m?"</details>":""}
   <h2>${t("hubs")}</h2>${HUBS.map((h,i)=>`<div class="card"><h3 style="cursor:pointer" onclick="openHub(${i})">■ ${L(h.name)} ›</h3><div class="muted">${L(h.info)}</div><div class="row" style="margin-top:8px">${hubMaps(h)}<button class="btn ghost sm" onclick="openHub(${i})">${t("details")}</button></div></div>`).join("")}
   ${supportCard()}
-  ${kit()}<div class="row"><button class="btn ghost sm" onclick="checkOut()">${t("checkout")}</button><button class="btn ghost sm" onclick="skipTime()">${t("demoSkip")}</button></div>`;
+  ${kit(true)}<div class="row"><button class="btn ghost sm" onclick="checkOut()">${t("checkout")}</button><button class="btn ghost sm" onclick="skipTime()">${t("demoSkip")}</button></div>`;
 },
 gjob(){ const g=GUIDES[myGuide]; if(!g) return V.locked("guide");
   const mine=GREQ.filter(r=>r.g===myGuide), reqs=mine.filter(r=>r.status==="requested"), trip=mine.find(r=>r.status==="accepted"&&(r.step||0)<3);
@@ -943,7 +1185,7 @@ gjob(){ const g=GUIDES[myGuide]; if(!g) return V.locked("guide");
   ${trip?(x=>{const m=dest(x), h=m?nearestHub(m):HUBS[0]; return `<div class="card" style="border:2px solid var(--brand)"><h3>${t("gTrip")}</h3>
     <div class="kv"><div>👥</div><div>${trip.team}${x?" · "+x.size:""}</div><div>${t("gMeet")}</div><div>${L(h.name)}</div>
      <div>${t("gLeader")}</div><div>${x?.phone?`<a href="tel:${x.phone}">${x.phone}</a>`:"–"}</div><div>${t("gGoing",{x:""}).replace(": ","")}</div><div>${m?siteName(m):t("gNoMission")}</div></div>
-    <div class="row" style="margin-top:8px">${hubMaps(h)}${m?mapsBtn(m):""}</div><div class="muted" style="font-size:12px;margin-top:4px">${t("gPrivacy")}</div>
+    <div class="row" style="margin-top:8px">${hubMaps(h,t("mapMeet"))}${m?mapsBtn(m,t("mapDest")):""}</div><div class="muted" style="font-size:12px;margin-top:4px">${t("gPrivacy")}</div>
     <div style="margin-top:8px"><b>${t("gStepNow",{x:t("gst"+(trip.step||0))})}</b></div>
     <div class="row" style="margin-top:6px">${[1,2,3].map(n=>`<button class="btn ${n===(trip.step||0)+1?"":"ghost "}sm" ${n!==(trip.step||0)+1?"disabled":""} onclick="guideStep(${GREQ.indexOf(trip)},${n})">${t("gStep"+n)}</button>`).join("")}</div>
     <button class="btn red sm" style="margin-top:8px" onclick="go('sos')">🆘 SOS</button></div>`})(tm(trip.team)):""}
@@ -974,12 +1216,11 @@ coord(){
   const awaitPanel=aw.length?`<div class="card" style="border:2px solid var(--brand)"><h3>⏳ ${t("awaitTitle",{n:aw.length})}</h3>${aw.map(s=>{const hasRep=MYREP.some(m=>m.siteId===s.id&&m.state!=="rejected"), mins=tnow()-s.awaitAt;
      return `<div style="padding:6px 0;border-bottom:1px dashed var(--line)"><b>${s.id}. ${siteName(s)}</b> · ${s.closedBy||""}<div class="muted">${hasRep?t("waitReporter"):t("noReporter")}</div>
      ${mins>=SAFETY.confirmWithin?`<span class="flag">${t("awaitOver",{n:mins})}</span>`:""}
-     <div class="row" style="margin-top:4px"><button class="btn sm" onclick="confirmHelp(${s.id},true,'c')">${t("confirmRes")}</button><button class="btn red sm" onclick="confirmHelp(${s.id},false,'c')">${t("reopenBtn")}</button></div></div>`}).join("")}</div>`:"";
+     <div class="row" style="margin-top:4px"><button class="btn sm" onclick="confirmHelp(${s.id},true,'c')">${t("confirmRes")}</button><button class="btn line sm" onclick="confirmHelp(${s.id},false,'c')">${t("reopenBtn")}</button></div></div>`}).join("")}</div>`:"";
   const safety=awaitPanel+(esc.length?`<div class="card" style="border:2px solid #c0392b"><h3 style="color:#c0392b">${t("escTitle",{n:esc.length})}</h3>${esc.map(s=>`
      <div style="padding:6px 0;border-bottom:1px dashed var(--line)"><b>${s.id}. ${siteName(s)}</b> · ${lab("level",level(urg(s)))} ${urg(s)}<div class="muted">${t("escalated",{n:tnow()-s.updated})}</div>
-     ${s.escSent?`<span class="pill st-enough">${t("escSent")}</span>`:`<button class="btn red sm" style="margin-top:4px" onclick="escalateNow(${s.id})">📞 ${t("callOfficial")}</button>`}</div>`).join("")}</div>`:"")
-   +(od.length?`<div class="card" style="border:2px solid #c0392b"><h3 style="color:#c0392b">${t("overdueTitle",{n:od.length})}</h3>${od.map(tm=>`
-     <div class="row between" style="padding:6px 0"><span>🚨 <b>${tm.name}</b> · ${clockAt(tm.returnBy)}</span>${tm.phone?`<a class="btn red sm" href="tel:${tm.phone}" style="text-decoration:none">${t("callBtn")}</a>`:`<span class="muted">${t("noPhone")}</span>`}</div>`).join("")}</div>`:"")
+     ${s.escSent?`<span class="pill st-enough">${t("escSent")}</span><div class="muted" style="margin-top:4px">${t("csRead")}</div><textarea readonly rows="8" style="margin-top:4px">${caseSummary(s)}</textarea>`:`<button class="btn red sm" style="margin-top:4px" onclick="escalateNow(${s.id})">📞 ${t("callOfficial")}</button>`}</div>`).join("")}</div>`:"")
+   +(od.length?`<div class="card" style="border:2px solid #c0392b"><h3 style="color:#c0392b">${t("overdueTitle",{n:od.length})}</h3>${od.map(odCard).join("")}</div>`:"")
    +(dups.length?`<div class="card" style="border:2px solid var(--brand)"><h3>↔ ${t("dupTitle",{n:dups.length})}</h3>${dups.map(s=>`
      <div style="padding:6px 0;border-bottom:1px dashed var(--line)"><b>${s.id}</b> ${t("dupOf",{id:s.dupOf})}<div>${pills(s.vuln,"vuln","v")}${pills(s.needs,"need")}</div>
      <div class="row" style="margin-top:4px"><button class="btn sm" onclick="mergeDup(${s.id})">${t("merge")}</button><button class="btn ghost sm" onclick="keepDup(${s.id})">${t("keepSep")}</button></div></div>`).join("")}</div>`:"")
@@ -990,10 +1231,12 @@ coord(){
       <div class="row" style="margin-top:4px">${r.status==="requested"?`<button class="btn ghost sm" onclick="supStatus(${r.id},'sent')">${t("markSent")}</button>`:""}<button class="btn sm" onclick="supStatus(${r.id},'delivered')">${t("markDone")}</button></div></div>`).join("")}</div>`:""}).join("")}</div>`:"";
   const queue=REVIEW.length?`<div class="card" style="border:2px solid #e67e22"><h3>${t("reviewTitle",{n:REVIEW.length})}</h3>${(n=>n?`<button class="btn ghost sm" style="margin-bottom:6px" onclick="verifyBatch()">${t("batchVerify",{n})}</button>`:"")(batchable().length)}${REVIEW.map((r,i)=>`
     <div style="padding:8px 0;border-bottom:1px dashed var(--line)"><div style="font-size:13px">"${r.text.replace(/</g,"&lt;")}"</div>${r.many?`<span class="flag warn">${t("manyFlag")}</span>`:""}
-    ${r.danger?`<span class="flag">${t("dangerFlag")}</span>`:""}${r.sos?`<span class="flag">${t("sosBtnFlag")}</span>`:""}${r.noLoc?`<span class="flag warn">${t("fl_noLoc")}</span>`:r.raw?`<div class="muted">${t("fromLoc",{x:locName(r.loc)})}${r.gps?" · GPS ✓":""}</div>`:""}
+    ${r.danger?`<span class="flag">${t("dangerFlag")}</span>`:""}${r.sos?`<span class="flag">${t("sosBtnFlag")}</span>`:""}${r.noLoc?`<span class="flag warn">${t("fl_noLoc")}</span>`:r.fam&&!r.siteId?`${r.place?`<div class="muted">📍 ${t("placeSaid")}: "${r.place.replace(/</g,"&lt;")}"${r.gps?(r.pin?" · "+t("pinTag")+" ✓":" · GPS ✓"):""}</div>`:r.gps?`<div class="muted">${r.pin?t("pinTag"):"GPS"} ✓</div>`:""}${r.senderGps?`<div class="flag warn">${t("senderGps")}</div>`:""}${okLink(r.link)?`<a class="btn ghost sm" href="${r.link}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${t("linkOpen")}</a>`:""}${r.sugg?.loc?`<div class="flag info">${t("matchSugg",{x:locName(r.sugg.loc)})}</div>`:r.sugg?.area?`<div class="flag info">${t("matchArea",{x:r.sugg.area})}</div>`:""}
+      <div class="row" style="margin-top:4px;font-size:13px"><span>${t("matchLbl")}</span><select style="flex:1;min-width:0" onchange="setMatch(${r.uid},this.value)"><option value="new" ${r.loc==="new"?"selected":""}>${t("newLoc")}</option>${active().map(s=>`<option value="${s.id}" ${String(r.loc)===String(s.id)?"selected":""}>${siteName(s)}</option>`).join("")}${ZONES.filter(z=>!z.checked).map(z=>`<option value="${z.id}" ${r.loc===z.id?"selected":""}>${t("sweepZoneOpt",{x:L(z.name)})}</option>`).join("")}</select></div>`
+     :r.raw?`<div class="muted">${t("fromLoc",{x:locName(r.loc)})}${r.gps?" · GPS ✓":""}</div>`:""}
     ${r.dupSite?`<span class="flag warn">${t("fl_dup",{x:r.dupSite})}</span>`:""}${r.mismatch?`<span class="flag warn">${t("fl_mismatch")}</span>`:""}${r.dangerLow?`<span class="flag warn">${t("fl_dangerLow")}</span>`:""}${r.depthDiff?`<span class="flag warn">${t("fl_depthDiff",{a:lab("depth",r.depth),b:lab("depth",r.aiDepth)})}</span>`:""}${r.current?`<span class="flag warn">${t("danger")}</span>`:""}
     ${r.raw&&!r.siteId&&(r.danger||level(r.urgency)==="Critical")?`<div class="muted" style="font-size:12px">${t("verifyClock",{n:Math.max(0,SAFETY.verifyWithin-(tnow()-r.at))})}</div>`:""}
-    ${`<div class="muted" style="font-size:12px">${r.raw?t("aiAuto"):""}</div><div><span class="pill lvl ${level(r.urgency)}">${lab("level",level(r.urgency))} · ${r.urgency}</span>${pills(r.vuln,"vuln","v")}${pills(r.needs,"need")}</div>
+    ${`<div class="muted" style="font-size:12px">${r.raw?t("aiAuto"):""}</div>${r.raw?aiLine(r):""}<div><span class="pill lvl ${level(r.urgency)}">${lab("level",level(r.urgency))} · ${r.urgency}</span>${pills(r.vuln,"vuln","v")}${pills(r.needs,"need")}</div>
      ${r.raw?`<div class="muted">👥 ~${r.people} · 💧 ${lab("depth",r.depth)}${r.depthBy==="reporter"?" ("+t("w_tapped")+")":r.depthBy==="ai"?" ("+t("w_fromText")+")":""}${r.trend&&r.trend!=="unknown"?" · "+lab("trend",r.trend):""}${r.where?" · "+t("w_peopleAre")+" "+lab("where",r.where):""} · ${r.access.map(v=>lab("veh",v)).join("/")}</div>`:""}
     <div class="row" style="margin-top:6px">${r.siteId?`<span class="flag warn">${t("unverified")}</span>`:""}<button class="btn sm" onclick="reviewReport(${r.uid},true)">${r.siteId?t("verify"):(r.raw?t("verifyPub"):t("approve"))}</button><button class="btn ghost sm" onclick="reviewReport(${r.uid},false)">${r.siteId?t("removeFalse"):t("reject")}</button></div>`}</div>`).join("")}</div>`:"";
   const PA=APPS.filter(a=>a.status==="pending");
@@ -1002,7 +1245,7 @@ coord(){
     ${a.kind==="guide"?`<div><span class="pill">${t("guideApp")}</span> ${a.area} · ${lab("veh",a.veh)} · ${a.lang}</div><div class="muted">${t("gVouch")} ${t("vouch_"+a.vouch)}: ${a.ref} · ${a.refPhone}</div>`
      :`${a.leader?`<div><span class="pill">👤 ${t("leaderTag")}</span> 🪪 ${t("id_"+a.idType)} •••• ${a.idLast4}</div>`:""}<div>${a.skills.map(k=>`<span class="pill">${lab("skill",k)}</span>`).join("")}</div>`}
     <div class="row" style="margin-top:6px"><button class="btn sm" onclick="reviewApp(${a.id},true)">${t("approve")}</button><button class="btn ghost sm" onclick="reviewApp(${a.id},false)">${t("reject")}</button></div></div>`).join("")}</div>`:"";
-  const dsites=active().filter(s=>!s.awaiting&&!s.unverified&&!s.dupOf&&s.volunteers<s.capacity).sort((a,b)=>urg(b)-urg(a)).slice(0,6);
+  const dsites=active().filter(s=>!s.awaiting&&!s.unverified&&!s.dupOf&&!s.noEntry&&s.volunteers<s.capacity).sort((a,b)=>urg(b)-urg(a)).slice(0,6);
   const dzones=ZONES.filter(z=>!z.team&&!z.checked);
   const recent=ASSIGN.slice(-6).reverse();
   const dispatch=`<div class="card" style="border:2px solid var(--brand)"><h3>${t("dispTitle")}</h3><div class="muted">${t("freeTeams",{n:teamsFree().length})}</div>${dsites.map(s=>`<div style="padding:8px 0;border-bottom:1px dashed var(--line)">
@@ -1014,12 +1257,32 @@ coord(){
   const sosPanel=sosList.length?`<div class="card" style="border:2px solid #c0392b"><h3 style="color:#c0392b">${t("activeSOS",{n:openS.length})}</h3>${[...openS,...doneS].map(s=>`<div style="padding:6px 0;border-bottom:1px dashed var(--line)${s.done?";opacity:.6":""}"><div class="muted">${s.tm} · <b>${String(s.team).replace(/</g,"&lt;")}</b>: ${lab("sos",s.type)} – ${(s.msg||t("noDetails")).replace(/</g,"&lt;")}<br>📍 ${s.loc}</div>
     <div class="row" style="margin-top:4px">${s.phone?`<a class="btn red sm" href="tel:${s.phone}" style="text-decoration:none">${t("callBtn")}</a>`:""}${s.done?`<span class="pill st-enough">${t("helpSent")}</span>`:`<button class="btn sm" onclick="helpSent(${s.i})">${t("markHelp")}</button>`}</div></div>`).join("")}</div>`:"";
   const lifeQ=REVIEW.filter(r=>r.danger||level(r.urgency||0)==="Critical").length, escOpen=esc.filter(s=>!s.escSent).length;
-  const attnItems=[openS.length&&t("attnSOS",{n:openS.length}),REVIEW.length&&(t("attnRev",{n:REVIEW.length})+(lifeQ?" "+t("attnCrit",{n:lifeQ}):"")),od.length&&t("attnOd",{n:od.length}),escOpen&&t("attnEsc",{n:escOpen}),PA.length&&t("attnApps",{n:PA.length})].filter(Boolean);
+  const attnItems=[openS.length&&t("attnSOS",{n:openS.length}),REVIEW.length&&(t("attnRev",{n:REVIEW.length})+(lifeQ?" "+t("attnCrit",{n:lifeQ}):"")),od.length&&t("attnOd",{n:od.length}),escOpen&&t("attnEsc",{n:escOpen}),PA.length&&t("attnApps",{n:PA.length}),ntSoonN()&&t("attnNt",{n:ntSoonN()})].filter(Boolean);
   const attn=`<div class="card ${attnItems.length?"attn":""}"><b>${attnItems.length?t("attnTitle"):t("attnNone")}</b>${attnItems.length?`<div style="margin-top:6px">${attnItems.map(x=>`<span class="pill">${x}</span>`).join("")}</div>`:""}</div>`;
-  return `<div class="row between"><h2>${t("coordTitle")}</h2><button class="btn ghost sm" onclick="skipTime()">${t("demoSkip")}</button></div>${attn}${sosPanel}${safety}${queue}${dispatch}${apps}${supPanel}${photosCoord()}
+  const offBar=`<div class="row" style="margin-bottom:10px"><button class="btn ${coordPanel==="notice"?"":"ghost "}sm" onclick="coordPanel=coordPanel==='notice'?null:'notice';render('coord')">📢 ${t("ntBtn")}</button><button class="btn ${coordPanel==="sitrep"?"":"ghost "}sm" onclick="coordPanel=coordPanel==='sitrep'?null:'sitrep';render('coord')">📄 ${t("srBtn")}</button></div>`;
+  const ntPanel=coordPanel==="notice"?(()=>{ const act=ntActive(), ended=NOTICES.filter(n=>n.ended).sort((a,b)=>b.ended.at-a.ended.at), lastBy=NOTICES.at(-1)?.by||"";
+   return `<div class="card" style="border:2px solid #111"><h3>📢 ${t("ntTitle")}</h3><div class="muted">${t("ntHint2")}</div>
+    <h3 style="margin-top:10px">${t("ntActiveT",{n:act.length})}</h3>${act.length?act.map(n=>`<div class="ntrow" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span class="pill">${t("nt_"+n.kind)}</span> <b>${ntArea(n.area)}</b> · ${n.tm} · ${n.until==null?t("ntNoEnd"):t("ntEndsAt",{t:clockAt(n.until)})}
+      <div style="font-size:13px;margin-top:2px">🇹🇭 ${escH(n.text)}</div>${n.textEn?`<div style="font-size:13px">EN ${escH(n.textEn)}</div>`:""}<div class="muted" style="font-size:12.5px">${t("ntIssued",{x:escH(n.by)})}</div>
+      ${n.until!=null&&n.until-tnow()<=30?`<div class="flag warn">${t("ntSoon",{n:Math.max(0,n.until-tnow())})}</div>`:""}
+      <div class="row" style="margin-top:4px">${n.until!=null?`<button class="btn ghost sm" onclick="extendNotice(${n.id})">${t("ntExtend")}</button>`:""}<button class="btn line sm" onclick="endNotice(${n.id})">${t("ntEndNow")}</button></div></div>`).join(""):`<div class="muted">${t("ntNone")}</div>`}
+    <h3 style="margin-top:12px">${t("ntNewT")}</h3>
+    <div class="grid2"><div><label>${t("ntType")}</label><select id="ntkind" onchange="ntKindChg()">${NT_KINDS.map(k=>`<option value="${k}">${t("nt_"+k)}</option>`).join("")}</select></div>
+     <div><label>${t("ntArea")}</label><select id="ntarea"><option value="all">${t("ntAllAreas")}</option>${PLACES().map(p=>`<option value="${p.en}">${L(p)}</option>`).join("")}</select></div></div>
+    <label>${t("ntBy")}</label><input id="ntby" maxlength="80" placeholder="${t("ntByPh")}" value="${lastBy}">
+    <label>${t("ntTextTh")}</label><textarea id="nttext" rows="3" maxlength="400" placeholder="${t("ntTextPh")}"></textarea>
+    <label>${t("ntTextEn")}</label><textarea id="nttexten" rows="2" maxlength="400" placeholder="${t("ntTextEnPh")}"></textarea>
+    <label>${t("ntEnds")}</label><select id="ntends">${[6,12,24].map(h=>`<option value="${h}">${t("ntHours",{n:h})}</option>`).join("")}<option value="0" selected>${t("ntUntil")}</option></select>
+    <div class="muted" style="font-size:12.5px;margin-top:4px">${t("ntOrderNote")}</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="postNotice()">${t("ntPost")}</button></div>
+    ${ended.length?`<details style="margin-top:12px"><summary><b>${t("ntLogT",{n:ended.length})}</b></summary>${ended.map(n=>`<div style="padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px"><span class="pill">${t("nt_"+n.kind)}</span> ${ntArea(n.area)} · ${n.tm}–${clockAt(n.ended.at)} · ${t("ntWhy_"+n.ended.why)}<div class="muted">${escH(ntBody(n))}</div></div>`).join("")}<div class="muted" style="font-size:12.5px;margin-top:6px">${t("ntEndedNote")}</div></details>`:""}</div>` })():"";
+  const srPanel=coordPanel==="sitrep"?`<div class="card" style="border:2px solid var(--brand)"><h3>📄 ${t("srTitle")}</h3><div class="muted">${t("srHint")}</div>
+    <textarea id="srtext" readonly rows="14" style="margin-top:6px;font-size:13px">${sitrepText()}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="copyText(sitrepText(),'srtext')">📋 ${t("srCopy")}</button><button class="btn ghost sm" onclick="downloadCSV()">⬇ ${t("srCsv")}</button></div></div>`:"";
+  return `<div class="row between"><h2>${t("coordTitle")}</h2><button class="btn ghost sm" onclick="skipTime()">${t("demoSkip")}</button></div>${aiChip()}${offBar}${ntPanel}${srPanel}${attn}<div class="cols"><div>${sosPanel}${safety}${queue}</div><div>${dispatch}${apps}${supPanel}${photosCoord()}
   <div class="grid2">${[["k_people",tot],["k_crit",crit],["k_uncov",unc],["k_full",full],["k_rescued",rescuedTotal],["k_deliv",DELIV.length]].map(([k,v])=>`<div class="card"><div class="muted">${t(k)}</div><div class="big">${v}</div></div>`).join("")}</div>
   <div class="card"><h3>${t("demandTitle")}</h3>${Object.entries(dem).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="font-size:13px;margin-top:7px">${lab("need",k)} <span class="muted">· ${v}</span><div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join("")}</div>
-  <div class="card"><h3>${t("feed")}</h3><div class="feed">${FEED.map(f=>`<div>${f.tm} · ${feedText(f)}</div>`).join("")}</div></div>`;
+  <div class="card"><h3>${t("feed")}</h3><div class="feed">${FEED.map(f=>`<div>${f.tm} · ${feedText(f)}</div>`).join("")}</div></div></div></div>`;
 },
 sos(){
   if(role==="affected") return V.famSOS();
@@ -1087,7 +1350,7 @@ V.apply=()=>{
    <div class="muted" style="margin-top:6px">🪪 ${t("idNote")}</div>
    <button class="btn wide" style="margin-top:10px" onclick="submitApp()">${t("submitApp")}</button></div>${kit()}`;
 };
-V.hub=i=>{ const h=HUBS[i]; if(!h) return V.map();
+V.hub=i=>{ const h=HUBS[i]; if(!h||role==="affected") return V.map();
   const near=active().filter(s=>nearestHub(s)===h).sort((a,b)=>urg(b)-urg(a));
   return `<button class="btn ghost sm" onclick="navBack()">${t("back")}</button>
   <div class="card" style="margin-top:10px"><h3>■ ${L(h.name)} ${t("sample")}</h3><div class="muted">${L(h.info)}</div>
@@ -1107,7 +1370,9 @@ function supportCard(){ const h=myHub(), mine=SUPPORT.filter(r=>r.teams.includes
      ${r.scope==="hub"&&r.status!=="delivered"&&!r.teams.includes(myTeam.name)?`<button class="btn ghost sm" style="margin-top:4px" onclick="plusOne(${r.id})">${t("plusOne")}</button>`:""}</div>`).join("")}`:""}</div>`;
 }
 V.locked=need=>`<div class="card lock">${t("locked",{r:t("r_"+need)})}</div>`;
-function kit(){return `<div class="card"><h3>${t("kitTitle")}</h3>${LABELS.kit.map((k,i)=>`<label class="check"><input type="checkbox" ${kitDone[i]?"checked":""} onchange="kitDone[${i}]=this.checked;save()"> ${L(k)}</label>`).join("")}</div>`}
+function kit(folded){ const n=LABELS.kit.filter((k,i)=>kitDone[i]).length, items=`<div class="kitgrid">${LABELS.kit.map((k,i)=>`<label class="check"><input type="checkbox" ${kitDone[i]?"checked":""} onchange="kitDone[${i}]=this.checked;save()"> ${L(k)}</label>`).join("")}</div>`;
+  return folded?`<details class="card"><summary>${t("kitTitle")} · ${t("kitCount",{n,m:LABELS.kit.length})}</summary>${items}</details>`
+    :`<div class="card"><h3>${t("kitBefore")} · ${t("kitCount",{n,m:LABELS.kit.length})}</h3>${items}</div>`}
 let kitDone=[];
 function feedText(f){const p={...f.p}; if(p.v) p.v=lab("veh",p.v); if(p.l) p.l=lab("level",p.l); if(p.x&&LABELS.sos[p.x]) p.x=lab("sos",p.x); if(p.z){const z=ZONES.find(z=>z.id===p.z); if(z) p.z=L(z.name)} if(p.it) p.it=lab("supply",p.it); if(typeof p.h==="number"&&HUBS[p.h]) p.h=L(HUBS[p.h].name).split(" – ")[0]; return t(f.k,p)}
 
@@ -1142,14 +1407,15 @@ function completeMission(){
 function checkIn(){
   const size=Math.floor(+$("#tsize").value||1); if(size<SAFETY.minTeam) return toast(t("minTeam",{n:SAFETY.minTeam})); if(size>SAFETY.maxTeam) return toast(t("teamMax"));
   const rawPh=$("#tphone").value; if(!rawPh.trim()) return toast(t("needTeamPhone")); if(!validPhone(rawPh)) return toast(t("badPhone")); const ph=cleanPhone(rawPh);
+  const rawPh2=$("#tphone2")?.value||""; if(!validPhone(rawPh2)) return toast(t("badPhone"));
   if($("#tveh").value==="boat"&&!$("#tlj").checked) return toast(t("needLJ"));
-  myTeam={name:clean($("#tname").value,40)||t("defaultTeam"),size,vehicle:$("#tveh").value,doctor:$("#tdoc").checked,trained:$("#ttrain").checked,
-          supplies:clean($("#tsup").value,200),phone:ph,mission:null,sweep:null,returnBy:tnow()+(+$("#tret").value)*60};
+  myTeam={name:clean($("#tname").value,40)||t("defaultTeam"),group:Object.keys(LABELS.grp).includes($("#tgroup")?.value)?$("#tgroup").value:"indep",size,vehicle:$("#tveh").value,doctor:$("#tdoc").checked,trained:$("#ttrain").checked,
+          supplies:clean($("#tsup").value,200),phone:ph,phone2:rawPh2.trim()?cleanPhone(rawPh2):"",mission:null,sweep:null,returnBy:tnow()+(+$("#tret").value)*60};
   log("f_checkin",{n:myTeam.name,v:myTeam.vehicle}); toast(t("t_checkin")); render("team");
 }
 function checkOut(){if(myTeam?.mission){const s=SITES.find(s=>s.id==myTeam.mission); s.volunteers-=myTeam.size; if(s.takenBy===myTeam.name){s.takenBy=null;s.takenAt=null}}
   if(myTeam?.sweep){ZONES.find(z=>z.id===myTeam.sweep).team=null} myTeam=null; render("team")}
-function extendReturn(){myTeam.returnBy=tnow()+60;myTeam.overLogged=false;render("team")}
+function extendReturn(){standDown(myTeam); myTeam.returnBy=tnow()+60;myTeam.overLogged=false;myTeam.od=null;log("f_odSafe",{n:myTeam.name});render("team")}
 function confirmArrival(){const s=SITES.find(x=>x.id==myTeam.mission); if(!s){myTeam.mission=null; toast(t("t_gone")); return render("team")} s.arrived=true; log("f_arrived",{n:myTeam.name,id:s.id}); toast(t("t_arrived")); render("team")}
 function takeSweep(zid){ if(!myTeam){toast(t("t_checkfirst"));return go("team")}
   const z=ZONES.find(z=>z.id===zid); z.team=myTeam.name; myTeam.sweep=zid; log("f_sweep",{n:myTeam.name,z:zid}); toast(t("t_sweep")); go("team")}
@@ -1180,10 +1446,11 @@ window.addEventListener("online",syncPhotos);
 function sweepDone(found){const z=ZONES.find(z=>z.id===myTeam.sweep); myTeam.sweep=null; z.team=null;
   if(found){sweepZone=z.id; go("report"); return}
   z.checked=myTeam.name; log("f_sweepDone",{n:myTeam.name,z:z.id}); toast(t("t_sweepDone")); render("team")}
-const selfOk=s=>level(urg(s))!=="Critical"||escalated(s); // critical cases are pushed by the coordinator; failsafe after 30 min with no team
+const selfOk=s=>!s.noEntry&&(level(urg(s))!=="Critical"||escalated(s)); // critical cases are pushed by the coordinator; failsafe after 30 min with no team
 function takeMission(id,via){
   if(!myTeam){toast(t("t_checkfirst"));return go("team")}
   const s=SITES.find(x=>x.id==id); if(!s||s.resolved||s.awaiting) {toast(t("t_gone")); return go("map")}
+  if(s.noEntry&&myTeam.mission!==id) return toast(t("t_noEntry"));
   if(via!=="assign"&&myTeam.mission!==id&&!selfOk(s)) return toast(t("critCoord"));
   if(s.danger&&!myTeam.trained) return toast(t("needTrained"));
   if(myTeam.mission!==id&&!vehOk(s,myTeam.vehicle)) return toast(t("w_cant",{v:lab("veh",myTeam.vehicle),d:lab("depth",s.depth),x:s.access.map(v=>lab("veh",v)).join(", ")}));
@@ -1194,10 +1461,11 @@ function takeMission(id,via){
   log("f_assigned",{n:myTeam.name,k:myTeam.size,id}); toast(t("t_assigned2",{x:siteName(s),v:s.volunteers,c:s.capacity,n:needTxt(s)})); go("team");
 }
 function addQuick(i){const q=LABELS.quick[i],ta=$("#rtext"),txt=q.en+(lang==="th"?" / "+q.th:"");ta.value=(ta.value?ta.value+", ":"")+txt}
-function useExample(){$("#rtext").value=t("example");$("#rloc").value="new"}
-function useGPS(){ if(!navigator.geolocation) return toast(t("gpsFail"));
-  navigator.geolocation.getCurrentPosition(p=>{rGPS={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}; $("#rloc").value="new";
-    const e=$("#gpsTxt"); if(e) e.textContent=t("gpsGot",{x:rGPS.lat.toFixed(5)+", "+rGPS.lng.toFixed(5)+" (±"+rGPS.acc+" m)"})},()=>toast(t("gpsFail")),{timeout:8000,maximumAge:60000})}
+function useExample(){$("#rtext").value=t("example"); if($("#rloc")) $("#rloc").value="new"; if($("#rarea")){ $("#rarea").value=t("exampleArea"); $("#rwhere").value=t("exampleDet") } }
+function gpsFailed(){ const fam=!!$("#rarea"), m=t(fam?"gpsFailFam":"gpsFail"); toast(m); const e=$("#gpsTxt"); if(e&&!rGPS) e.textContent=m; if(fam) $("#rarea").focus() }
+function useGPS(){ if(!navigator.geolocation) return gpsFailed();
+  navigator.geolocation.getCurrentPosition(p=>{rGPS={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}; if($("#rloc")) $("#rloc").value="new";
+    const e=$("#gpsTxt"); if(e) e.textContent=t("gpsGot",{x:rGPS.lat.toFixed(5)+", "+rGPS.lng.toFixed(5)+" (±"+rGPS.acc+" m)"})},()=>gpsFailed(),{timeout:8000,maximumAge:60000})}
 /* v22: water questions on the Report form */
 let rW={depth:null,trend:null,where:null};
 function depthIcon(k){ // small picture: a person (or a house for "roof") with the water line
@@ -1226,25 +1494,85 @@ function updateWater(){ const m=myTeam?.mission&&SITES.find(x=>x.id==myTeam.miss
   m.depth=d; m.trend=["rising","same","falling"].includes(tr)?tr:m.trend; m.access=TRIAGE.accessByDepth[d]; m.depthAt=tnow(); m.depthBy="team"; m.updated=tnow();
   log("f_water",{n:myTeam.name,id:m.id,d:lab("depth",d)});
   toast(vehOk(m,myTeam.vehicle)?t("t_water"):t("w_cantNow",{v:lab("veh",myTeam.vehicle)})); render("team") }
+function reportText(){ const tx=clean($("#rtext").value,1000), loc=rlocVal(), w=readW(), ph=cleanPhone($("#rphone")?.value);
+  const g2=g=>`${g.lat.toFixed(5)}, ${g.lng.toFixed(5)} https://maps.google.com/?q=${g.lat.toFixed(5)},${g.lng.toFixed(5)}`;
+  const where=($("#rarea")?(f=>[f.peopleGps?(f.pin?"":"GPS ")+g2(f.peopleGps):"",f.area,f.det,f.other&&rGPS?t("senderGpsTxt")+": "+g2(rGPS):""])(famLoc()):[rGPS?"GPS "+g2(rGPS):"",!rGPS&&loc?locName(loc):""]).filter(Boolean).join(" · ")||t("noLocTxt");
+  return [$("#rdanger")?.checked?t("lifeDanger"):"",tx,"📍 "+where,
+    w.depth?"💧 "+lab("depth",w.depth)+(w.trend?" · "+lab("trend",w.trend):"")+(w.where?" · "+t("w_peopleAre")+" "+lab("where",w.where):""):"",
+    w.current?"🌊 "+t("w_fast"):"", ph?"☎ "+ph:""].filter(Boolean).join("\n") }
+function copyReport(){ if(!clean($("#rtext").value)) return toast(t("t_write"));
+  const txt=reportText(), box=$("#copyBox"); box.style.display=""; box.value=txt;
+  const manual=()=>{box.focus();box.select();try{document.execCommand("copy");toast(t("t_copied"))}catch(e){toast(t("t_copyManual"))}};
+  if(navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(()=>toast(t("t_copied")),manual); else manual() }
 const SRCS=["ddpm","ngo","hospital","leader","call","social","team"];
 function readSource(){ if(role!=="coordinator") return null; const k=$("#rsrc")?.value, ph=$("#rsrcph")?.value||"";
   if(ph.trim()&&!validPhone(ph)) return false; return {type:SRCS.includes(k)?k:"call",name:clean($("#rsrcname")?.value,60),phone:ph.trim()?cleanPhone(ph):""} }
-function runTriage(){const tx=clean($("#rtext").value,1000); if(!tx) return toast(t("t_write")); const src=readSource(); if(src===false) return toast(t("badSrcPhone")); pending={...triage(tx,readW()),source:src,gps:(($("#rloc").value||"new")==="new"?rGPS:null),loc:$("#rloc").value||"new",text:tx+(cleanPhone($("#rphone")?.value)?` (☎ ${cleanPhone($("#rphone").value)})`:"")+($("#rwho")?.value==="other"?" [reported by family/neighbour]":"")}; render("report")}
+function runTriage(){const tx=clean($("#rtext").value,1000); if(!tx) return toast(t("t_write")); const src=readSource(); if(src===false) return toast(t("badSrcPhone")); pending={...triage(tx,readW()),source:src,gps:((rlocVal()||"new")==="new"?rGPS:null),loc:rlocVal()||"new",text:tx+(cleanPhone($("#rphone")?.value)?` (☎ ${cleanPhone($("#rphone").value)})`:"")+($("#rwho")?.value==="other"?" [reported by family/neighbour]":"")}; render("report")}
 function sendReport(){ const tx=clean($("#rtext").value,1000); if(!tx) return toast(t("t_write"));
   if(REVIEW.some(x=>x.text.startsWith(tx)&&Date.now()-x.uid<3000)) return; // double-tap guard
   const uid=Date.now(), recent=MYREP.filter(m=>m.by===whoAmI()&&Date.now()-m.uid<600000).length;
   const text=tx+(cleanPhone($("#rphone")?.value)?` (☎ ${cleanPhone($("#rphone").value)})`:"")+($("#rwho")?.value==="other"?" [reported by family/neighbour]":"");
-  const noLoc=!$("#rloc").value&&!rGPS, loc=$("#rloc").value||"new", item={uid,raw:true,text,loc,noLoc,gps:(loc==="new"?rGPS:null),danger:!!$("#rdanger")?.checked,many:recent>=SAFETY.manyReports,at:tnow()};
-  Object.assign(item,triage(text,readW()),{ai:true}); // AI runs automatically on the server side; the reporter never sees the score
+  const fam=role==="affected", f=fam?famLoc():{}, place=f.place||"", g=fam?guessMatch(place):null;
+  const noLoc=fam?!f.peopleGps&&!place:!rlocVal()&&!rGPS, loc=rlocVal()||g?.loc||"new", item={uid,raw:true,text,loc,noLoc,fam,place,sugg:g,gps:fam?f.peopleGps:(loc==="new"?rGPS:null),pin:!!f.pin,link:f.link||null,senderGps:fam&&f.other?rGPS:null,danger:!!$("#rdanger")?.checked,many:recent>=SAFETY.manyReports,at:tnow()};
+  Object.assign(item,triage(text,readW()),{ai:true,aiSrc:"sim"}); // AI runs automatically on the server side; the reporter never sees the score
+  aiAsk(item,cleanPhone($("#rphone")?.value)); // v34: real AI on the backend (if reachable)
   const site=SITES.find(x=>String(x.id)===String(loc));
   if(site){ item.dupSite=site.id; if(["dry","ankle","knee"].includes(site.depth)&&["roof","neck","chest"].includes(item.depth)) item.mismatch=true }
   if(item.danger&&level(item.urgency)==="Low"&&!item.sos) item.dangerLow=true;
   REVIEW.push(item);
-  MYREP.push({uid,by:whoAmI(),text,tm:now(),siteId:null,state:"review"}); rGPS=null; sweepZone=null; resetW(); log("f_pending",{}); toast(noLoc?t("t_sentNoLoc"):(role==="affected"&&!cleanPhone($("#rphone")?.value)&&item.danger)?t("t_sentNoPhone"):t("t_sentReview")); render("report") }
-const batchable=()=>REVIEW.filter(r=>r.raw&&!r.siteId&&!r.danger&&["Low","Medium"].includes(level(r.urgency))&&!r.many&&!r.dupSite&&!r.mismatch&&!r.dangerLow&&!r.depthDiff&&!r.current&&!r.noLoc&&!r.sos);
+  MYREP.push({uid,by:whoAmI(),text,tm:now(),siteId:null,state:"review",area:fam?placeArea(place,g):null}); rGPS=null; sweepZone=null; resetW(); log("f_pending",{}); toast(noLoc?t("t_sentNoLoc"):(role==="affected"&&!cleanPhone($("#rphone")?.value)&&item.danger)?t("t_sentNoPhone"):t("t_sentReview")); render("report") }
+const batchable=()=>REVIEW.filter(r=>r.raw&&!r.aiWait&&!r.siteId&&!r.danger&&["Low","Medium"].includes(level(r.urgency))&&!r.many&&!r.dupSite&&!r.mismatch&&!r.dangerLow&&!r.depthDiff&&!r.current&&!r.noLoc&&!r.sos);
 function verifyBatch(){ const list=batchable(); list.forEach(r=>{ const id=applyReport(r), m=MYREP.find(x=>x.uid===r.uid); if(m) m.siteId=id; REVIEW.splice(REVIEW.indexOf(r),1) });
   log("f_approved",{}); toast(t("t_batch",{n:list.length})); render("coord") }
 function analyseReview(uid){ const r=REVIEW.find(x=>x.uid===uid); if(!r) return render("coord"); Object.assign(r,triage(r.text,{depth:r.depthBy==="reporter"?r.depth:null,trend:r.trend,where:r.where,current:r.current}),{ai:true}); render("coord") }
+const rlocVal=()=>$("#rloc")?.value||"", rwhereVal=()=>clean($("#rwhere")?.value,300);
+/* v28: place matching that copes with short forms and small spelling mistakes */
+function normPlace(x){ let s=" "+String(x||"").toLowerCase().replace(/[๐-๙]/g,d=>String(d.charCodeAt(0)-0x0E50))+" ";
+  s=s.replace(/ม\.\s*(?=\d)/g,"หมู่ ").replace(/ซ\.\s*(?=\d)/g,"ซอย ").replace(/([\s,(])ต\.\s*/g,"$1ตำบล ").replace(/([\s,(])อ\.\s*/g,"$1อำเภอ ").replace(/([\s,(])ถ\.\s*/g,"$1ถนน ")
+   .replace(/หมู่\s*ที่\s*/g,"หมู่ ").replace(/หมู่\s*(\d)/g,"หมู่ $1").replace(/ซอย\s*(\d)/g,"ซอย $1")
+   .replace(/([\s,(])(?:m|mu|moo|muu)\.?\s*(\d+)/g,"$1moo $2").replace(/([\s,(])(?:s|soi)\.?\s*(\d+)/g,"$1soi $2");
+  return s.replace(/\s+/g," ").trim() }
+const pkey=x=>normPlace(x).replace(/[\s\-–,.()'’]/g,"");
+function lev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let p=[...Array(n+1).keys()];
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c } return p[n] }
+const tol=n=>n<=4?0:n<=8?1:2;
+function fuzzyIn(text,name){ const kt=pkey(text), kn=pkey(name); if(!kn||!kt) return false;
+  for(let i=kt.indexOf(kn);i>=0;i=kt.indexOf(kn,i+1)) if(!(/\d$/.test(kn)&&/\d/.test(kt[i+kn.length]||""))) return true;
+  const tl=tol(kn.length); if(!tl) return false;
+  for(let L=kn.length-tl;L<=kn.length+tl;L++) for(let i=0;i+L<=kt.length;i++) if(lev(kt.slice(i,i+L),kn)<=tl) return true; return false }
+function PLACES(){ const m=new Map(); SITES.filter(s=>!/#/.test(s.name.en)).forEach(s=>{const en=s.name.en.split(" – ")[0]; if(!m.has(en)) m.set(en,{en,th:s.name.th.split(" – ")[0]})});
+  ZONES.forEach(z=>m.set(z.name.en,{en:z.name.en,th:z.name.th,keys:z.keys||[]})); return [...m.values()] }
+function guessMatch(place){ // suggestion only – the coordinator always decides
+  if(!pkey(place)) return null;
+  const z=ZONES.find(z=>!z.checked&&[z.name.en,z.name.th,...(z.keys||[])].some(k=>fuzzyIn(place,k))); if(z) return {loc:z.id};
+  const hit=active().filter(s=>{const [a,d]=s.name.en.split(" – "), [ta,td]=s.name.th.split(" – ");
+    return !/#/.test(s.name.en)&&(fuzzyIn(place,a)||fuzzyIn(place,ta))&&((d&&fuzzyIn(place,d))||(td&&fuzzyIn(place,td)))});
+  if(hit.length===1) return {loc:String(hit[0].id)};
+  const ar=PLACES().find(p=>!p.keys&&(fuzzyIn(place,p.en)||fuzzyIn(place,p.th)));
+  return ar?{area:L(ar)}:null }
+function placeHints(){ const box=$("#rareaHints"), k=pkey($("#rarea")?.value); if(!box) return; if(k.length<2){box.innerHTML="";return}
+  const PL=PLACES(); if(PL.some(p=>pkey(p.en)===k||pkey(p.th)===k)){box.innerHTML="";return}
+  const list=PL.map(p=>{ let sc=99; [p.en,p.th,...(p.keys||[])].forEach(n=>{ const kn=pkey(n);
+      if(kn.startsWith(k)) sc=Math.min(sc,0); else if(kn.includes(k)) sc=Math.min(sc,1);
+      else if(k.length>=3) for(let L=k.length-1;L<=k.length+1;L++){ const d=lev(k,kn.slice(0,L)); if(d<=tol(k.length)) sc=Math.min(sc,2+d) } });
+    return {p,sc}}).filter(x=>x.sc<99).sort((a,b)=>a.sc-b.sc).slice(0,4);
+  box.innerHTML=list.length?`<div class="muted" style="font-size:12.5px;margin-top:4px">${t("hintsT")}</div>`+list.map(({p})=>`<button type="button" class="btn ghost sm hint" style="margin:3px 4px 0 0" onclick="pickPlace(${PL.findIndex(x=>x.en===p.en)})">${L(p)}</button>`).join(""):"" }
+function pickPlace(i){ const p=PLACES()[i]; if(!p) return; $("#rarea").value=L(p); $("#rareaHints").innerHTML="" }
+const MAPURL=/https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.com|(?:www\.)?google\.com\/maps)[^\s]*/i;
+const okLink=u=>typeof u==="string"&&/^https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.com|(?:www\.)?google\.com\/maps)[^\s"'<>`]*$/i.test(u);
+function parsePin(x){ let s=String(x||""); try{ s=decodeURIComponent(s.replace(/%(?![0-9a-f]{2})/gi,"")) }catch(e){}
+  for(const re of [/@(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/,/[?&](?:q|ll|query|destination|center)=(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/i,/(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/]){
+    const m=s.match(re); if(m){ const lat=+m[1], lng=+m[2]; if(Math.abs(lat)<=90&&Math.abs(lng)<=180) return {lat,lng,acc:null} } } return null }
+function famLoc(){ const other=$("#rwho")?.value==="other", area=clean($("#rarea")?.value,60), det=rwhereVal(), pin=parsePin(det)||parsePin(area), m=det.match(MAPURL), link=m&&!pin?m[0]:null;
+  const place=[area,det.replace(MAPURL,"[map link]")].filter(Boolean).join(", ");
+  return {other,area,det,place,pin,link,peopleGps:pin||(other?null:rGPS)} }
+function pinCheck(){ const e=$("#pinTxt"); if(!e) return; const f=famLoc();
+  e.textContent=f.pin?t("pinFound",{x:f.pin.lat.toFixed(5)+", "+f.pin.lng.toFixed(5)}):f.link?t("linkKept"):"" }
+function famWho(){ const o=$("#rwho")?.value==="other"; const l=$("#whereLbl"); if(l) l.textContent=o?t("whereThey"):t("whereLbl"); const w=$("#otherWarn"); if(w) w.style.display=o?"":"none"; const g=$("#gpsTxt"); if(g&&!rGPS) g.textContent=o?"":t("gpsTip") }
+function setMatch(uid,v){ const r=REVIEW.find(x=>x.uid===uid); if(!r) return render("coord");
+  if(v!=="new"&&!SITES.some(x=>String(x.id)===v&&!x.resolved)&&!ZONES.some(z=>z.id===v&&!z.checked)) return;
+  r.loc=v; const site=SITES.find(x=>String(x.id)===String(v)); r.dupSite=site?site.id:null;
+  r.mismatch=!!(site&&["dry","ankle","knee"].includes(site.depth)&&["roof","neck","chest"].includes(r.depth)); render("coord") }
 function locName(v){ if(v==="new") return t("newLoc"); if(String(v).startsWith("Z")) return (z=>z?L(z.name):v)(ZONES.find(z=>z.id===v)); return (s=>s?siteName(s):v)(SITES.find(x=>x.id==v)) }
 function confirmReport(){
   if(!pending) return; // guard against double taps
@@ -1265,7 +1593,7 @@ function reviewReport(uid,ok){const k=REVIEW.findIndex(x=>x.uid===uid); if(k<0) 
 function applyReport(r,unverified=false){
   const id=Math.max(...SITES.map(s=>s.id))+1, base={volunteers:0,capacity:Math.max(4,Math.ceil(r.people/3)),updated:tnow(),takenBy:null,takenAt:null,arrived:false,danger:null,unverified,
     people:r.people,vuln:r.vuln,needs:r.needs,depth:r.depth,access:r.access,urgency:r.urgency,dupOf:null,
-    depthAt:tnow(),depthBy:role==="coordinator"&&!r.raw?(r.depthBy==="reporter"?"coord":"ai"):(r.depthBy||"ai"),aiDepth:r.aiDepth||null,trend:r.trend||null,where:r.where||null,lat:r.gps?.lat,lng:r.gps?.lng,source:r.source||null};
+    depthAt:tnow(),depthBy:role==="coordinator"&&!r.raw?(r.depthBy==="reporter"?"coord":"ai"):(r.depthBy||"ai"),aiDepth:r.aiDepth||null,trend:r.trend||null,where:r.where||null,lat:r.gps?.lat,lng:r.gps?.lng,source:r.source||null,place:r.place||null};
   if(r.current&&!["dry","ankle","unknown"].includes(r.depth)) base.danger="swift"; // fast current: trained water-rescue teams only
   if(String(r.loc).startsWith("Z")){ const z=ZONES.find(z=>z.id===r.loc);
     SITES.push({...base,id,area:z.name.en,name:{en:T.en.newAt.replace("{x}",z.name.en).replace("{id}",id),th:T.th.newAt.replace("{x}",z.name.th).replace("{id}",id)},x:z.x,y:z.y+6});
@@ -1317,6 +1645,102 @@ function answerAssign(id,yes){ const a=ASSIGN.find(x=>x.id===id); if(!a||a.statu
   a.status="accepted"; log("f_asgAcc",{n:myTeam.name,x:asgTarget(a)}); toast(t("t_asgAcc"));
   if(a.kind==="site") takeMission(a.target,"assign"); else takeSweep(a.target) }
 function helpSent(i){sosList[i].done=true; toast(t("t_helpSent")); render("coord")}
+const grpShort=k=>L(LABELS.grp[k]?.short);
+function copyText(txt,boxId){ const box=boxId&&document.getElementById(boxId); if(box){box.style.display="";box.value=txt}
+  const manual=()=>{ if(box){box.focus();box.select();try{document.execCommand("copy");toast(t("t_copied2"))}catch(e){toast(t("t_copyManual"))}} else toast(t("t_copyManual")) };
+  if(navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(()=>toast(t("t_copied2")),manual); else manual() }
+const SEV={evac:0,noentry:1,warn:2,info:3}, NT_KINDS=["evac","noentry","warn","info"];
+const escH=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ntArea=a=>a==="all"?t("ntAllAreas"):(p=>p?L(p):a)(PLACES().find(p=>p.en===a));
+const ntActive=()=>(Array.isArray(NOTICES)?NOTICES:[]).filter(n=>!n.ended).sort((a,b)=>SEV[a.kind]-SEV[b.kind]||b.at-a.at);
+const ntSoonN=()=>ntActive().filter(n=>n.until!=null&&n.until-tnow()<=30).length;
+function ntKindChg(){ const k=$("#ntkind")?.value; if($("#ntends")) $("#ntends").value=(k==="evac"||k==="noentry")?"0":"12" }
+function postNotice(){ const kind=NT_KINDS.includes($("#ntkind").value)?$("#ntkind").value:"info", area=$("#ntarea")?.value||"all", by=clean($("#ntby").value,80), text=clean($("#nttext").value,400), textEn=clean($("#nttexten")?.value,400), h=+($("#ntends")?.value||0);
+  if(!text) return toast(t("ntNeedTh")); if(!by) return toast(t("ntNeedBy"));
+  const ar=area==="all"||PLACES().some(p=>p.en===area)?area:"all";
+  NOTICES.push({id:Date.now(),kind,area:ar,by,text,textEn,tm:now(),at:tnow(),until:[6,12,24].includes(h)?tnow()+h*60:null,ended:null});
+  log("f_notice",{x:t("nt_"+kind)+" · "+ntArea(ar)}); toast(t("t_notice")); ntOpen=false; render("coord") }
+function endNotice(id){ const n=NOTICES.find(x=>x.id===id&&!x.ended); if(!n) return render("coord"); n.ended={at:tnow(),why:"ended"}; log("f_ntEnd",{x:t("nt_"+n.kind)+" · "+ntArea(n.area)}); toast(t("t_ntEnd")); render("coord") }
+function extendNotice(id){ const n=NOTICES.find(x=>x.id===id&&!x.ended); if(!n||n.until==null) return render("coord"); n.until=Math.max(n.until,tnow())+360; log("f_ntExt",{x:t("nt_"+n.kind)+" · "+ntArea(n.area)}); toast(t("t_ntExt")); render("coord") }
+function clearNotice(){ ntActive().forEach(n=>n.ended={at:tnow(),why:"ended"}); log("f_noticeOff",{}); toast(t("t_noticeOff")); render("coord") }
+function famArea(){ const m=MYREP.filter(x=>x.by==="affected"&&x.state!=="rejected"&&x.area).at(-1); return m?.area||null }
+function placeArea(place,g){ if(g?.loc){ if(String(g.loc).startsWith("Z")) return ZONES.find(z=>z.id===g.loc)?.name.en||null; const s=SITES.find(x=>String(x.id)===String(g.loc)); if(s) return s.name.en.split(" – ")[0] }
+  const p=place&&PLACES().find(p=>fuzzyIn(place,p.en)||fuzzyIn(place,p.th)); return p?.en||null }
+function setNoEntry(id){ const s=SITES.find(x=>x.id===id); if(!s) return; const by=clean($("#neby_"+id)?.value,60), why=clean($("#newhy_"+id)?.value,80);
+  if(!by) return toast(t("ntNeedBy"));
+  s.noEntry={by,why,tm:now()}; log("f_noEntry",{id});
+  ASSIGN.filter(a=>a.status==="pending"&&a.kind==="site"&&String(a.target)===String(id)).forEach(a=>a.status="cancelled"); // pending assignments to a closed area are withdrawn
+  toast(t("t_noEntrySet")); render("site",id) }
+function liftNoEntry(id){ const s=SITES.find(x=>x.id===id); if(!s) return; s.noEntry=null; log("f_noEntryOff",{id}); toast(t("t_noEntryOff")); render("site",id) }
+function caseSummary(s){ const v=s.vuln.map(x=>LABELS.vuln[x].en).join(", ")||"none reported";
+  return [`PROJECT V CASE ${s.id} – ${level(urg(s)).toUpperCase()} (${urg(s)}/99)`,
+    `Place: ${s.name.en}${s.place?` · reporter says: ${s.place}`:""}${s.lat?` · GPS ${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}`:""}`,
+    `People: ${s.people} · Vulnerable: ${v}`,
+    `Water: ${LABELS.depth[s.depth].en}${s.trend&&s.trend!=="unknown"?", "+LABELS.trend[s.trend].en:""}${s.where?", people "+LABELS.where[s.where].en:""}${s.danger?" · SWIFT WATER":""}`,
+    `Reachable by: ${s.access.map(x=>LABELS.veh[x].en).join(", ")} · Needs: ${s.needs.map(x=>LABELS.need[x].en).join(", ")||"–"}`,
+    `Waiting: ${tnow()-s.updated} min since last update · Team: ${s.takenBy||"none"} · ${s.unverified?"NOT YET VERIFIED":"Verified by coordinator"}`,
+    s.noEntry?`No entry by official order (${s.noEntry.by}, ${s.noEntry.tm})`:"",
+    `Sent ${now()} from the Project V coordinator desk (prototype)`].filter(Boolean).join("\n") }
+function sitrepRows(){ return SITES.filter(s=>!s.resolved).sort((a,b)=>urg(b)-urg(a)) }
+function sitrepText(){ const A=sitrepRows(), lv={Critical:0,High:0,Medium:0,Low:0}; A.forEach(s=>lv[level(urg(s))]++);
+  const tot=A.reduce((a,s)=>a+s.people,0), vul={}; A.forEach(s=>s.vuln.forEach(v=>vul[v]=(vul[v]||0)+1));
+  const dem={}; A.forEach(s=>s.needs.forEach(n=>dem[n]=(dem[n]||0)+s.people));
+  const tm=teamsAll(), onM=tm.filter(x=>x.mission||x.sweep).length, grp={}; tm.forEach(x=>grp[x.group||"indep"]=(grp[x.group||"indep"]||0)+1);
+  const resp=$("#resp")?.selectedOptions?.[0]?.textContent||"";
+  return [`SITUATION REPORT – ${resp}`,`Time: ${new Date(Date.now()+CLOCK*60000).toISOString().slice(0,16).replace("T"," ")} (device clock) · Source: Project V coordinator desk (prototype)`,"",
+    `Open sites: ${A.length} (Critical ${lv.Critical}, High ${lv.High}, Medium ${lv.Medium}, Low ${lv.Low}) · Waiting for family confirmation: ${A.filter(s=>s.awaiting).length}`,
+    `People at open sites: ${tot} · Sites with vulnerable people: ${Object.entries(vul).map(([k,n])=>`${LABELS.vuln[k].en} ${n}`).join(", ")||"none"}`,
+    `People rescued or evacuated (team reports): ${rescuedTotal} · Deliveries: ${DELIV.length}`,
+    `Teams: ${tm.length} (on a mission ${onM}, free ${tm.length-onM}, overdue ${overdueTeams().length}, reported missing ${teamsAll().filter(x=>x.od?.missing!=null).length}) · By group: ${Object.entries(grp).map(([k,n])=>`${LABELS.grp[k].short.en} ${n}`).join(", ")}`,
+    `Open SOS: ${sosList.filter(x=>!x.done).length} · Reports waiting for review: ${REVIEW.length} · Unchecked areas: ${ZONES.filter(z=>!z.checked).map(z=>z.name.en).join(", ")||"none"}`,
+    `Top needs (people): ${Object.entries(dem).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>`${LABELS.need[k].en} ${n}`).join(", ")||"–"}`,
+    ...ntActive().map(n=>`Official notice in force – ${T.en["nt_"+n.kind]}, ${n.area==="all"?"all areas":n.area}: ${n.textEn||n.text} (${n.by}, from ${n.tm}, ${n.until==null?"until cancelled":"until "+clockAt(n.until)})`),
+    (e=>e.length?`Notices ended: ${e.map(n=>`${T.en["nt_"+n.kind]}, ${n.area==="all"?"all areas":n.area}, ${n.tm}–${clockAt(n.ended.at)} (${n.ended.why==="expired"?"end time reached":"ended by coordinator"})`).join("; ")}`:"")(NOTICES.filter(n=>n.ended)),
+    "","BY AREA (highest urgency first)",
+    ...A.map(s=>`- ${areaOf(s)} #${s.id}: ${level(urg(s))}, ${s.people} people, water ${LABELS.depth[s.depth].en}${s.trend==="rising"?" rising":""}, by ${s.access.map(x=>LABELS.veh[x].en).join("/")}, team ${s.takenBy||"none"}${s.noEntry?", NO ENTRY by order":""}${s.unverified?", unverified":""}`),
+    "","Area-level summary. No names, phone numbers or exact addresses."].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n") }
+function downloadCSV(){ // HXL-tagged CSV (hxlstandard.org): second row holds the hashtags
+  const q=v=>{v=String(v??""); return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+  const head=["site_id","area","level","urgency_score","people_in_need","vulnerable_groups","needs","water_level","water_trend","reachable_by","volunteers_on_site","volunteer_capacity","lead_team","status","no_entry_order","verified","minutes_since_update","report_time"];
+  const hxl=["#loc+code","#loc+name","#severity","#severity+num","#inneed+ind","#description+vulnerable","#description+needs","#access+depth","#access+trend","#access+vehicle","#indicator+volunteers+num","#capacity+num","#org+name","#status","#access+no_entry","#meta+verified","#indicator+minutes_since_update+num","#date"];
+  const iso=new Date(Date.now()+CLOCK*60000).toISOString().slice(0,16);
+  const rows=sitrepRows().map(s=>[s.id,areaOf(s),level(urg(s)),urg(s),s.people,s.vuln.join(";"),s.needs.join(";"),s.depth,s.trend||"",s.access.join(";"),s.volunteers,s.capacity,s.takenBy||"",s.awaiting?"awaiting_confirmation":"open",s.noEntry?"yes":"no",s.unverified?"no":"yes",tnow()-s.updated,iso]);
+  const csv=[head,hxl,...rows].map(r=>r.map(q).join(",")).join("\r\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+  a.download=`ProjectV_sitrep_${iso.replace(/[-:T]/g,"").slice(0,12)}.csv`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500); log("f_sitrep",{}); toast(t("t_csv")) }
+/* v29: overdue team procedure – contact, last known place, search team, report missing */
+function searchCands(tm){ const site=tm.mission&&SITES.find(x=>x.id==tm.mission);
+  return OTHER_TEAMS.filter(x=>x!==tm&&!x.mission&&!x.sweep&&!x.searchFor&&tnow()<=x.returnBy&&x.size>=SAFETY.minTeam&&(!site||vehOk(site,x.vehicle))&&(!site?.danger||x.trained))
+    .sort((a,b)=>(b.trained-a.trained)||(b.size-a.size)) }
+function teamMissingText(tm){ const site=tm.mission&&SITES.find(x=>x.id==tm.mission), o=tm.od||{};
+  return [`PROJECT V – TEAM OVERDUE, POSSIBLY MISSING`,
+    `Team: ${tm.name}${tm.group?` (${LABELS.grp[tm.group].short.en})`:""} · ${tm.size} people · ${LABELS.veh[tm.vehicle||"truck"].en}${tm.trained?" · water-rescue trained":""}`,
+    `Phones: ${[tm.phone,tm.phone2&&"backup "+tm.phone2].filter(Boolean).join(", ")||"none on file"}`,
+    `Expected back: ${clockAt(tm.returnBy)} (${tnow()-tm.returnBy} min overdue) · No answer since ${o.noAns!=null?clockAt(o.noAns):"–"}`,
+    `Last known: ${site?`Site ${site.id} ${site.name.en}${site.lat?` · GPS ${site.lat.toFixed(5)}, ${site.lng.toFixed(5)}`:""} · water ${LABELS.depth[site.depth].en}${site.danger?" · SWIFT WATER":""}`:"not on a mission"}`,
+    `Last heard: ${tm.seen?clockAt(tm.seen.at)+" – "+T.en[tm.seen.k].replace(/\{(\w+)\}/g,(m,k)=>tm.seen.p[k]??m):"nothing since check-in"}`,
+    `Search: ${o.search?`${o.search} sent at ${clockAt(o.searchAt)}`:"no team sent"}`].join("\n") }
+function odCard(tm){ const i=teamsAll().indexOf(tm), o=tm.od||{}, site=tm.mission&&SITES.find(x=>x.id==tm.mission), c=searchCands(tm), late=tnow()-tm.returnBy, asked=o.noAns!=null;
+  const tel=(ph,lb)=>ph?`<a class="btn sm" href="tel:${ph}" style="text-decoration:none">${lb}</a>`:"";
+  return `<div class="odc" style="padding:8px 0;border-bottom:1px dashed var(--line)">
+   <div>🚨 <b>${tm.name}</b>${tm.group?" · "+grpShort(tm.group):""}${tm.trained?" · 🌊":""}</div><div class="muted">${t("odHead",{p:tm.size,v:lab("veh",tm.vehicle||"truck"),t:clockAt(tm.returnBy),m:late})}</div>
+   <div class="ods"><b>${t("od1")}</b><div class="row" style="margin-top:4px">${tel(tm.phone,t("odTeamPh"))}${tel(tm.phone2,t("odBackPh"))}${!tm.phone&&!tm.phone2?`<span class="muted">${t("noPhone")}</span>`:""}</div>
+    ${asked?`<div class="flag warn">${t("odNoAnsAt",{t:clockAt(o.noAns)})}</div>`:""}
+    <div class="row" style="margin-top:4px"><button class="btn sm" onclick="odSafe(${i})">${t("odReached")}</button>${asked?"":`<button class="btn ghost sm" onclick="odNoAnswer(${i})">${t("odNoAns")}</button>`}</div></div>
+   <div class="ods"><b>${t("od2")}</b><div>${site?t("odSiteLine",{x:siteName(site)}):t("odNoSite")}${site&&site.lat?` · GPS ${site.lat.toFixed(5)}, ${site.lng.toFixed(5)}`:""}${site?` · 💧 ${lab("depth",site.depth)}${site.danger?" · 🌊 "+t("w_fast"):""}`:""}</div>
+    <div class="muted">${tm.seen?t("odLastHeard",{t:clockAt(tm.seen.at),x:feedText(tm.seen)}):t("odNoSeen")}</div>${site?`<div class="row" style="margin-top:4px">${mapsBtn(site)}</div>`:""}</div>
+   <div class="ods"><b>${t("od3")}</b>${o.search?`<div>${t("odSent",{n:o.search,t:clockAt(o.searchAt)})}</div>`:!asked?`<div class="muted">${t("odAfterNoAns")}</div>`
+    :c.length?`<div class="muted" style="font-size:12.5px">${t("odSearchHint")}</div><div class="row" style="margin-top:4px"><select id="odsel${i}" style="flex:1;min-width:0">${c.map(x=>`<option value="${x.name}">${x.name} · ${x.size} · ${lab("veh",x.vehicle)}${x.trained?" · 🌊":""}</option>`).join("")}</select><button class="btn sm" onclick="odSearch(${i})">${t("odSend")}</button></div>`
+    :`<div class="flag warn">${t("odNoFree")}</div>`}</div>
+   <div class="ods"><b>${t("od4")}</b>${o.missing!=null?`<div><span class="pill st-enough">${t("odMissingDone")}</span></div><div class="muted" style="margin-top:4px">${t("csRead")}</div><textarea readonly rows="8" style="margin-top:4px">${teamMissingText(tm)}</textarea>`
+    :!asked?`<div class="muted">${t("odAfterNoAns")}</div>`:`<div class="muted" style="font-size:12.5px">${t("odWhen")}</div><button class="btn red sm" style="margin-top:4px" onclick="odMissing(${i})">${t("odMissingBtn")}</button>`}</div>
+   ${o.search||o.missing!=null?`<button class="btn sm" style="margin-top:8px" onclick="odSafe(${i})">${t("odFound")}</button>`:""}</div>` }
+function standDown(tm){ const s=tm?.od?.search&&OTHER_TEAMS.find(x=>x.name===tm.od.search&&x.searchFor===tm.name); if(s){ s.searchFor=null; s.mission=null; log("f_odStand",{s:s.name}) } }
+function odNoAnswer(i){ const tm=teamsAll()[i]; if(!tm) return render("coord"); tm.od={...(tm.od||{}),noAns:tnow()}; log("f_odNoAns",{n:tm.name}); render("coord") }
+function odSafe(i){ const tm=teamsAll()[i]; if(!tm) return render("coord"); standDown(tm); tm.returnBy=tnow()+60; tm.overLogged=false; tm.od=null; log("f_odSafe",{n:tm.name}); toast(t("t_odSafe")); render("coord") }
+function odSearch(i){ const tm=teamsAll()[i]; if(!tm||!tm.od||tm.od.noAns==null||tm.od.search) return render("coord"); const v=$("#odsel"+i)?.value, s=searchCands(tm).find(x=>x.name===v); if(!s) return render("coord");
+  s.searchFor=tm.name; s.mission=tm.mission||null; tm.od={...tm.od,search:s.name,searchAt:tnow()}; log("f_odSearch",{s:s.name,n:tm.name}); render("coord") }
+function odMissing(i){ const tm=teamsAll()[i]; if(!tm||!tm.od||tm.od.noAns==null) return render("coord"); tm.od={...tm.od,missing:tnow()}; log("f_odMissing",{n:tm.name}); toast(t("t_escSent")); render("coord") }
 function escalateNow(id){SITES.find(x=>x.id===id).escSent=true; toast(t("t_escSent")); render("coord")}
 function reopen(id){const s=SITES.find(x=>x.id===id); s.resolved=false; s.updated=tnow()-SAFETY.escalateAfter; s.urgency=Math.max(s.urgency,50); render("coord")}
 function reqGuide(i){ if(!myTeam){toast(t("t_checkfirst")); return go("team")} if(GUIDES[i]?.off) return render("guides");
@@ -1399,9 +1823,10 @@ function arrows(){$("#backBtn").disabled=navI<=0; $("#fwdBtn").disabled=navI>=NA
 
 /* ===================== router + page chrome ===================== */
 function chrome(){
-  $("#appSub").textContent=t("appSub"); $("#banner").textContent=t("banner");
-  $("#emerg").innerHTML=`${t("emergLine")} ${EMERGENCY.map(e=>`<a href="tel:${e.n}">${e.n} ${L(e.l)}</a>`).join("")}<br><small>${t("emergNote")}</small>`;
-  $("#outdoorBtn").textContent=t("outdoor"); $("#outdoorBtn").classList.toggle("on",outdoor);
+  $("#appSub").textContent=t("appSub"); $("#banner").textContent=t("banner",{ai:t(AI_LINK.state==="real"?"aiNoteReal":"aiNoteSim")});
+  document.body.classList.toggle("inapp",!!role); $("#pfoot").textContent=t("protoNote",{ai:t(AI_LINK.state==="real"?"aiNoteReal":"aiNoteSim")});
+  $("#emerg").innerHTML=role?`🚨 ${EMERGENCY.map(e=>`<a href="tel:${e.n}">${e.n} ${L(e.l)}</a>`).join("")}`:`${t("emergLine")} ${EMERGENCY.map(e=>`<a href="tel:${e.n}">${e.n} ${L(e.l)}</a>`).join("")}<br><small>${t("emergNote")}</small>`;
+  $("#outdoorBtn").textContent=role?t("outdoor").split(" ")[0]:t("outdoor"); $("#outdoorBtn").title=t("outdoor"); $("#outdoorBtn").classList.toggle("on",outdoor);
   $("#resp").innerHTML=Object.keys(LABELS.resp).map(k=>`<option value="${k}">${lab("resp",k)}</option>`).join("");
   document.querySelectorAll("nav button").forEach(b=>{b.querySelector(".t").textContent=t(role==="applicant"&&b.dataset.v==="team"?"nav_apply":"nav_"+b.dataset.v);
     b.querySelector(".ic").textContent=role==="applicant"&&b.dataset.v==="team"?"🙋":({map:"🗺️",report:"📝",team:"🚤",guides:"🧭",coord:"📊",gjob:"🧭",sos:"🆘"})[b.dataset.v]});
@@ -1411,15 +1836,25 @@ function chrome(){
 }
 function navBadges(){ // v23: a red number on the tab that needs you, so nothing waits unseen
   const n={};
-  if(role==="coordinator") n.coord=sosList.filter(x=>!x.done).length+REVIEW.length+overdueTeams().length+SITES.filter(escalated).filter(s=>!s.escSent).length;
+  if(role==="coordinator") n.coord=sosList.filter(x=>!x.done).length+REVIEW.length+overdueTeams().length+SITES.filter(escalated).filter(s=>!s.escSent).length+ntSoonN();
   if(role==="volunteer"&&myTeam) n.team=ASSIGN.filter(a=>a.team===myTeam.name&&a.status==="pending").length+(tnow()>myTeam.returnBy?1:0);
   if(role==="guide") n.gjob=GREQ.filter(r=>r.g===myGuide&&r.status==="requested").length;
   if(role==="affected") n.report=MYREP.filter(m=>m.by===whoAmI()&&m.state!=="rejected"&&(s=>s&&s.awaiting)(SITES.find(x=>x.id===m.siteId))).length;
   document.querySelectorAll("nav button").forEach(b=>{let e=b.querySelector(".nb"); const c=n[b.dataset.v]||0;
     if(!c){ if(e) e.remove(); return } if(!e){e=document.createElement("i");e.className="nb";b.appendChild(e)} e.textContent=c>9?"9+":c });
 }
-function render(v,arg){cur=v;curArg=arg; if(role) processTime();$("#view").innerHTML=arg!==undefined?V[v](arg):V[v](); navBadges(); save();
-  if(v==="report"&&pending){$("#rtext").value=pending.text;$("#rloc").value=pending.loc;
+function layout(){ document.body.classList.toggle("wide",role==="coordinator"&&innerWidth>=1000); document.body.classList.toggle("wcoord",cur==="coord") }
+addEventListener("resize",()=>layout());
+const NTX=new Set();
+const ntBody=n=>lang==="en"&&n.textEn?n.textEn:n.text, ntTag=n=>lang==="en"&&!n.textEn?` <i style="opacity:.85">(${t("ntThaiOnly")})</i>`:"";
+function ntOne(n){ return `<details class="nt ${n.kind}" ${NTX.has(n.id)?"open":""} ontoggle="this.open?NTX.add(${n.id}):NTX.delete(${n.id})"><summary><b>📢 ${t("nt_"+n.kind)} · ${ntArea(n.area)} ·</b> ${escH(ntBody(n))}${ntTag(n)}</summary><div class="ntb"><div class="ntm">${t("ntIssued",{x:escH(n.by)})} · ${t("ntHead")} ${n.tm} · ${n.until==null?t("ntNoEnd"):t("ntEndsAt",{t:clockAt(n.until)})}</div></div></details>` }
+function noticeHTML(){ let act=ntActive(), other=[]; if(!act.length) return "";
+  if(role==="affected"){ const fa=famArea(); if(fa){ other=act.filter(n=>n.area!=="all"&&n.area!==fa); act=act.filter(n=>!other.includes(n)) } }
+  if(ntOpen) return [...act,...other].map(ntOne).join("")+(act.length+other.length>2||other.length?`<div class="nt more" onclick="ntOpen=false;render(cur,curArg)">${t("ntShowLess")}</div>`:"");
+  const list=act.slice(0,2), rest=act.length-list.length;
+  return list.map(ntOne).join("")+(rest?`<div class="nt more" onclick="ntOpen=true;render(cur,curArg)">${t("ntMore",{n:rest+other.length})}</div>`:other.length?`<div class="nt more" onclick="ntOpen=true;render(cur,curArg)">${t("ntOther",{n:other.length})}</div>`:"") }
+function render(v,arg){cur=v;curArg=arg; if(role) processTime(); $("#notice").innerHTML=noticeHTML(); $("#view").innerHTML=arg!==undefined?V[v](arg):V[v](); navBadges(); layout(); save();
+  if(v==="report"&&pending){$("#rtext").value=pending.text;if($("#rloc")) $("#rloc").value=pending.loc;
     if(pending.source&&$("#rsrc")){$("#rsrc").value=pending.source.type;$("#rsrcname").value=pending.source.name;$("#rsrcph").value=pending.source.phone}}}
 function go(v){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(role&&!ROLES[role].tabs.includes(v)){cur=v;curArg=undefined;$("#view").innerHTML=V.locked(v==="coord"?"coordinator":"volunteer");window.scrollTo(0,0);return record(v)}
@@ -1427,7 +1862,7 @@ function go(v){document.querySelectorAll("nav button").forEach(b=>b.classList.to
 function openHub(i){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==="map"));render("hub",i);window.scrollTo(0,0); record("hub",i)}
 function openSite(id){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==="map"));render("site",id);window.scrollTo(0,0); record("site",id)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
-load(); chrome(); render("login"); setTimeout(syncPhotos,1000);
+load(); chrome(); render("login"); setTimeout(syncPhotos,1000); aiCheck(); setInterval(aiCheck,30000);
 NAV=[{v:"login"}]; navI=0; try{history.replaceState({i:0},"","#login")}catch(e){useHist=false} arrows();
 
 /* Installable + offline: works once hosted on https (not when opened as a local file) */
